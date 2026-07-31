@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>contactPatch — validation, the numbers behind the accuracy</title>
+<meta name="description" content="How accurate is it, really: out-of-sample generalization, the in-sample offset calibration, and why Shanghai reads two opposite numbers. Two experiments, kept explicitly apart.">
+<meta name="theme-color" content="#0A0A12">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="canonical" href="https://contactpatch.racing/validation.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="contactPatch — validation, the numbers behind the accuracy">
+<meta property="og:description" content="Two experiments, kept explicitly apart: out-of-sample generalization and the in-sample offset calibration. The honest accuracy.">
+<meta property="og:url" content="https://contactpatch.racing/validation.html">
+<meta property="og:image" content="https://contactpatch.racing/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://contactpatch.racing/assets/og.png">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/brand.css?v=3">
+<style>
+.head{padding-top:52px;padding-bottom:8px}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);margin-top:24px}
+.dtiles .t{background:var(--grid);padding:16px}
+.dtiles .v{font-family:var(--cond);font-weight:900;font-size:26px;line-height:1;color:var(--pole);
+  font-variant-numeric:tabular-nums}
+.dtiles .v.ink{color:var(--ink)}.dtiles .v.race{color:var(--race)}
+.dtiles .l{font-family:var(--mono);font-size:11px;color:var(--celeste);text-transform:uppercase;
+  letter-spacing:.08em;margin-top:6px}
+.vsvg{width:100%;height:auto;display:block;min-width:480px}
+/* mobile: scroll wide diverging charts instead of shrinking circuit labels to ~5px */
+#genChart,#offChart{overflow-x:auto;overflow-y:hidden}
+.card .cap{font-family:var(--mono);font-size:11px;color:var(--celeste);letter-spacing:.14em;
+  text-transform:uppercase;margin-bottom:12px}
+.card .note{font-size:14px;color:var(--ink2);margin-top:12px;max-width:64ch}
+.card .note b{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.regime{font-family:var(--mono);font-size:11px;color:var(--celeste);letter-spacing:.06em;margin-top:4px}
+/* Shanghai headline */
+.star{border:1px solid var(--line);border-left:3px solid var(--pole);background:
+  radial-gradient(120% 120% at 12% 20%,rgba(255,234,0,.05),transparent 55%),var(--pit);padding:24px;margin-top:26px}
+.star h2{margin:0}
+.shbars{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:20px 0}
+.shbars .c{background:var(--grid);padding:18px}
+.shbars .rg{font-family:var(--mono);font-size:10px;color:var(--celeste);text-transform:uppercase;letter-spacing:.1em}
+.shbars .n{font-family:var(--cond);font-weight:900;font-size:44px;line-height:.9;margin:6px 0}
+.shbars .n.slow{color:var(--race)}.shbars .n.fast{color:var(--green)}
+.shbars .d{font-size:13px;color:var(--ink2)}
+@media(max-width:560px){.shbars{grid-template-columns:1fr}}
+.defense{border:1px solid var(--line);border-left:2px solid var(--green);background:var(--void);padding:16px 18px;margin-top:18px}
+.defense .h{font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:.14em;text-transform:uppercase}
+.defense p{font-size:14px;color:var(--ink2);margin-top:9px;max-width:84ch}
+.defense p b{color:var(--ink)}
+.honest{font-family:var(--mono);font-size:12.5px;color:var(--celeste);margin-top:16px;line-height:1.7;max-width:84ch}
+.rec{border:1px solid var(--line)}
+.rec .row{display:grid;grid-template-columns:150px 1fr auto;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);transition:background .18s ease}
+a.row:hover{background:var(--pit)}
+@media(max-width:560px){.rec .row{grid-template-columns:1fr auto}.rec .mid{grid-column:1/-1}}
+.rec .row:last-child{border-bottom:none}
+.rec .gp{font-family:var(--cond);font-weight:800;font-size:20px;text-transform:uppercase}
+.rec .mid{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.rec .chip{font-family:var(--mono);font-weight:700;font-size:12px;padding:4px 10px;border:1px solid currentColor}
+.rec .chip.miss{color:var(--race)}.rec .chip.hit{color:var(--green)}.rec .chip.void{color:var(--celeste)}
+.axhint{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--celeste);margin-top:6px}
+</style></head>
+<body>
+<a class="skip" href="#shanghai">Skip to content</a>
+<a class="watchvid" href="index.html#top" aria-label="Play the hero film, &ldquo;This is Formula One&rdquo;, on the home page"><span class="pl" aria-hidden="true">▶</span> Watch &ldquo;This is Formula One&rdquo;</a>
+
+<!-- ===== SHARED NAV ===== -->
+<div class="nav">
+  <div class="wrap"><div class="row">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-label="mark"><g stroke="#6674A3" stroke-width="2.4" fill="none" stroke-linecap="square"><path d="M6 16V6H16"/><path d="M48 6H58V16"/><path d="M58 48V58H48"/><path d="M16 58H6V48"/></g><rect x="20" y="13" width="24" height="38" rx="11" fill="#FFEA00"/><g stroke="#0A0A12" stroke-width="2.6" stroke-linecap="round"><line x1="26" y1="32" x2="38" y2="32"/><line x1="32" y1="26" x2="32" y2="38"/></g></svg>
+      <span class="wm">CONTACT<b>PATCH</b></span>
+    </a>
+    <nav class="links">
+      <div class="navitem has-panel">
+        <a href="index.html#track-record">Track record<i class="cv"></i></a>
+        <div class="panel" data-record-panel aria-label="Every call, hit or miss">
+          <div class="ph">Every call · hit or miss</div>
+          <a class="pi" href="debrief.html?gp=Spa"><span class="rr"><b>Spa-Francorchamps</b><i class="chip strong">Strong −2.26%</i></span><span>R10 · Spa</span></a>
+          <a class="pi" href="debrief.html?gp=Budapest"><span class="rr"><b>Budapest</b><i class="chip strong">Strong −4.65%</i></span><span>R11 · Hungaroring</span></a>
+          <a class="pi allrec" href="index.html#track-record"><b>The full record →</b></a>
+        </div>
+      </div>
+      <a href="validation.html" class="active">Validation</a>
+      <a href="predict.html">Predict</a>
+      <a href="dossier.html">Full lap</a>
+      <div class="navitem has-panel">
+        <a href="method.html">Method<i class="cv"></i></a>
+        <div class="panel" aria-label="The method, section by section">
+          <div class="ph">The algorithms · section by section</div>
+          <a class="pi" href="method.html#solver"><b>QSS solver</b><span>Corner speed as a fixed point; two passes</span></a>
+          <a class="pi" href="method.html#ellipse"><b>Friction ellipse</b><span>One grip budget, shared long &amp; lat</span></a>
+          <a class="pi" href="method.html#tyre"><b>The tyre</b><span>Two numbers, load-sensitive, then frozen</span></a>
+          <a class="pi" href="method.html#line"><b>Racing line</b><span>The venue's own 2025 pole lap, filtered</span></a>
+          <a class="pi" href="method.html#power"><b>Power &amp; ERS</b><span>V_CAP anchor · state-of-charge ledger</span></a>
+          <a class="pi" href="method.html#commit"><b>Determinism → hash</b><span>Bit-exact, pre-registered before quali</span></a>
+        </div>
+      </div>
+      <a href="debrief.html">Debrief</a>
+      <a href="index.html#build">Build</a>
+    </nav>
+    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+  </div></div>
+  <div class="navhair"></div>
+</div>
+
+<div class="wrap head">
+  <div class="eyebrow">Validation</div>
+  <h1>How accurate is it, <span class="pole">really.</span></h1>
+  <p class="lead">Two experiments, kept explicitly apart. One tests whether the tyre <b style="color:var(--ink)">generalizes</b>
+  to circuits it never saw; the other <b style="color:var(--ink)">calibrates</b> the offset the live predictor uses.
+  The same circuit can score two opposite numbers, and <i>that is the most honest thing on this page.</i></p>
+  <div class="dtiles" id="dTiles"></div>
+</div>
+
+<!-- ===== SHANGHAI · the headline ===== -->
+<section id="shanghai" tabindex="-1"><div class="wrap">
+  <div class="star">
+    <div class="eyebrow" style="margin-top:0">The Shanghai case</div>
+    <h2>One circuit, two opposite numbers, <span class="pole">on purpose.</span></h2>
+    <div class="shbars" id="shBars"></div>
+    <p class="note" id="shWhy" style="max-width:84ch"></p>
+    <div class="defense">
+      <div class="h">Why the offset is not contaminated</div>
+      <p id="shDefense"></p>
+    </div>
+    <p class="honest" id="shHonest"></p>
+  </div>
+</div></section>
+
+<!-- ===== EXPERIMENT A ===== -->
+<section id="generalization"><div class="wrap">
+  <div class="eyebrow">Experiment A · generalization</div>
+  <h2>Does the tyre transfer? <span class="dim" style="font-weight:400" id="genFit"></span></h2>
+  <p class="lead">Fit two tyre numbers to one real lap, freeze them, then score the full-lap sim on the
+  <b style="color:var(--ink)">real driven lines</b> of circuits the model never saw. Anything inside the shaded band
+  counts as generalizing. The two that fall outside it are on the chart as well.</p>
+  <div class="card" style="margin-top:22px">
+    <div class="cap">Out-of-sample error · real lines · shaded = <span id="genBandTxt"></span></div>
+    <div id="genChart"></div>
+    <div class="axhint"><span>← model reads fast (optimistic)</span><span>model reads slow (conservative) →</span></div>
+  </div>
+</div></section>
+
+<!-- ===== EXPERIMENT B ===== -->
+<section id="offset"><div class="wrap">
+  <div class="eyebrow">Experiment B · the offset</div>
+  <h2>The calibration runs in the predictor&rsquo;s own regime.</h2>
+  <p class="lead"><b style="color:var(--ink)">This experiment records the v1 regime, superseded at the summer re-freeze.</b>
+  At the time there was no real line before a session, so the live predictor ran on
+  <b style="color:var(--ink)">generated minimum-curvature lines</b>, and the offset was calibrated in that <b style="color:var(--ink)">same</b>
+  regime. Calls from Zandvoort onward use the venue&rsquo;s own 2025 pole lap instead. But these four circuits <b style="color:var(--ink)">are</b> the calibration set, which makes this an in-sample
+  fit: μ is their mean and σ their sample scatter, not an out-of-fold estimate. With n that small the number needs an
+  asterisk, and μ leans hard on a single circuit.</p>
+  <div class="two">
+    <div class="card">
+      <div class="cap">In-sample calibration error · generated lines</div>
+      <div id="offChart"></div>
+      <div class="axhint"><span>← optimistic</span><span>conservative →</span></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+      <div class="dtiles" style="margin-top:0" id="offTiles"></div>
+      <p class="note">μ corrects the lap; σ sets the 1σ/2σ bands. But the four circuits <b style="color:var(--ink)">are</b> the
+      calibration set, so σ is an in-sample scatter. It understates the true predictive spread, and μ leans on one circuit: drop
+      Shanghai and it flips to <b style="color:var(--ink)">+0.14%</b>. With <b id="offN"></b> the real band is wider than 1σ implies.
+      The two scored calls showed this in different ways. Spa at 2.04σ was still consistent with an understated σ. Budapest at
+      4.19σ was not, which makes it a bias rather than scatter, and it is what triggered the documented re-freeze at the summer break.
+      <a href="method.html#power" style="color:var(--pole)">The offset math →</a></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== RE-FREEZE ===== -->
+<section id="refreeze"><div class="wrap">
+  <div class="eyebrow">The summer re-freeze</div>
+  <h2>Recalibrated in the open, as promised.</h2>
+  <p class="lead">Budapest's debrief pre-declared a re-freeze at the summer break. It happened,
+  under four declarations hashed <b style="color:var(--ink)">before</b> the runs they govern. The short
+  version: v1's tight σ was two errors cancelling (an idealized racing line hiding an optimistic grip
+  model), the frozen car was pulling a physically impossible 5.97 g, the mid-season rule change had
+  never entered the physics, and air density was being treated as a constant when the real sessions
+  ran anywhere from 1.07 to 1.22 kg/m³. Then a failed experiment paid for itself: trying to drop the
+  survey-map dependency exposed a curvature bias in the line reconstruction that the tyre fit had been
+  absorbing all along. The v2.2 line is now the real pole lap itself, and two circuits the model had
+  never fit, Miami and Barcelona, were called blind against their 2026 poles: −0.29% and −0.24%.
+  And one omission was hiding in plain sight: the model deployed a fixed 4&nbsp;MJ and harvested
+  nothing, in a formula whose whole story is the MGU-K recovering 350&nbsp;kW in every braking zone.
+  With the energy ledger in, deployment lands at the 7&ndash;9&nbsp;MJ the superclipping era actually
+  runs, and the tyre fit relaxed for the third time. That re-freeze closed at
+  σ <b style="color:var(--ink)">1.32%, seven-fold out-of-fold</b>, against a teammate noise floor of 0.37%.
+  It did not stay there. An audit then found five defects in the physics, one of them cancelling
+  another, and moved it to 1.46%; a leak in the calibration itself, an input production cannot have,
+  brought it to the current <b style="color:var(--ink)">1.414%</b>. Each move is documented in the repo:
+  <span class="cel">predictions/refreeze-2026-summer.md</span>,
+  <span class="cel">refreeze-2026-v3.md</span> and <span class="cel">refreeze-2026-v4.md</span>.</p>
+</div></section>
+
+<!-- ===== LIVE RECORD ===== -->
+<section id="record"><div class="wrap">
+  <div class="eyebrow">The live record</div>
+  <h2>Every call scored against reality.</h2>
+  <p class="lead">Backtests are one thing. The real test is the pre-registered calls, scored against public
+  FastF1 timing. This table grows with the season, and the misses stay on it.</p>
+  <div class="rec" id="recList" style="margin-top:22px"></div>
+  <p class="lead mono" style="font-size:13px;color:var(--celeste);margin-top:16px" id="recMeta"></p>
+</div></section>
+
+<footer class="foot"><div class="wrap"><div class="row">
+  <div><div class="wm">CONTACT<b>PATCH</b></div>
+    <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
+  <div class="links"><a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="method.html">Method</a> · <a href="debrief.html">Debrief</a> · <a href="sitemap.html">Site map</a><br>
+    Open source · <a data-gh href="#">GitHub</a></div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+</div></div></footer>
+
+<script src="data/validation.js?v=2"></script>
+<script src="data/races.js?v=6"></script>
+<script>
+(function(){
+  var V=window.VALIDATION; if(!V){document.getElementById('shanghai').innerHTML='<div class="wrap"><p class="lead">No validation data.</p></div>';return;}
+  var POLE='#FFEA00',RACE='#FF0026',GREEN='#33D17A',CEL='#6674A3',INK='#E8E8EC',GRID='#2a313a';
+  function byId(i){return document.getElementById(i);}
+  function set(i,h){var e=byId(i);if(e)e.innerHTML=h;}
+  function sgn(v){return (v>0?'+':(v<0?'−':''))+Math.abs(v).toFixed(2)+'%';}
+
+  // ---- diverging horizontal bar chart (zero centred; neg = fast/left, pos = slow/right) ----
+  function diverging(rows, band, title){
+    var W=640, rowH=34, top=10, labelW=118, maxAbs=2;
+    rows.forEach(function(r){ if(Math.abs(r.err)>maxAbs) maxAbs=Math.abs(r.err); });
+    maxAbs*=1.12;
+    var plotL=labelW, plotR=W-70, plotW=plotR-plotL, zero=plotL+plotW/2;
+    function X(v){return zero+(v/maxAbs)*(plotW/2);}
+    var H=top*2+rows.length*rowH+4, s='';
+    if(band){ s+='<rect x="'+X(-band)+'" y="'+top+'" width="'+(X(band)-X(-band))+'" height="'+(rows.length*rowH)+'" fill="'+GREEN+'" opacity="0.07"/>';
+      [-band,band].forEach(function(b){ s+='<line x1="'+X(b)+'" y1="'+top+'" x2="'+X(b)+'" y2="'+(top+rows.length*rowH)+'" stroke="'+GREEN+'" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>'; }); }
+    s+='<line x1="'+zero+'" y1="'+top+'" x2="'+zero+'" y2="'+(top+rows.length*rowH)+'" stroke="'+GRID+'" stroke-width="1.5"/>';
+    rows.forEach(function(r,i){
+      var cy=top+i*rowH+rowH/2, col=r.outlier?RACE:CEL, x1=X(r.err), bx=Math.min(zero,x1), bw=Math.abs(x1-zero);
+      s+='<text x="'+(labelW-8)+'" y="'+(cy+4)+'" text-anchor="end" font-family="var(--mono)" font-size="12" fill="'+(r.star?POLE:INK)+'">'+r.gp+'</text>';
+      s+='<rect x="'+bx+'" y="'+(cy-8)+'" width="'+Math.max(bw,1)+'" height="16" fill="'+col+'"'+(r.star?' stroke="'+POLE+'" stroke-width="1.5"':'')+'/>';
+      s+='<text x="'+(x1+(r.err<0?-6:6))+'" y="'+(cy+4)+'" text-anchor="'+(r.err<0?'end':'start')+'" font-family="var(--cond)" font-weight="800" font-size="13" fill="'+(r.outlier?RACE:INK)+'">'+sgn(r.err)+'</text>';
+    });
+    return '<svg viewBox="0 0 '+W+' '+H+'" class="vsvg" role="img"><title>'+(title||'error by circuit')+'</title>'+s+'</svg>';
+  }
+
+  // ---- header tiles ----
+  var totalN=V.generalization.rows.length;
+  var goodN=V.generalization.rows.filter(function(r){return !r.outlier;}).length;
+  var outN=V.generalization.rows.filter(function(r){return r.outlier;}).length;
+  var mae=V.generalization.rows.reduce(function(a,r){return a+Math.abs(r.err);},0)/totalN;
+  var TN='style="text-transform:none"';  // keep Greek μ/σ from being uppercased into Μ/Σ by .dtiles .l
+  set('dTiles',
+    tile('±'+V.generalization.band+'%', goodN+' of '+totalN+' within band', '')+
+    tile(mae.toFixed(1)+'%','all-circuit MAE · '+outN+' outliers','race')+
+    tile((V.offsetBacktest.mu>0?'+':'−')+Math.abs(V.offsetBacktest.mu)+'%','frozen offset <span '+TN+'>μ</span>','ink')+
+    tile(V.offsetBacktest.sigma+'%','1<span '+TN+'>σ</span> · in-sample · n='+V.offsetBacktest.n,'ink'));
+  function tile(v,l,c){return '<div class="t"><div class="v'+(c?' '+c:'')+'">'+v+'</div><div class="l">'+l+'</div></div>';}
+
+  // ---- Shanghai headline ----
+  var h=V.headline;
+  set('shBars',
+    '<div class="c"><div class="rg">Experiment A · real driven line</div><div class="n slow">'+sgn(h.real)+'</div><div class="d">an outlier, from the tyre-generalization test on the <b style="color:var(--ink)">real</b> line</div></div>'+
+    '<div class="c"><div class="rg">Experiment B · generated line</div><div class="n fast">'+sgn(h.generated)+'</div><div class="d">in range, from the in-sample calibration on the <b style="color:var(--ink)">generated</b> line the predictor runs</div></div>');
+  set('shWhy', h.why);
+  set('shDefense', h.defense);
+  set('shHonest','This is not a defence that hides the weakness. Line sensitivity is the model&rsquo;s dominant error mode, and Shanghai and the Spa miss are the same phenomenon showing up twice.');
+
+  // ---- Experiment A ----
+  set('genFit','· fit lap '+V.generalization.fitLap+', residual '+sgn(V.generalization.fitResidualPct));
+  set('genBandTxt','±'+V.generalization.band+'% generalization band');
+  byId('genChart').innerHTML=diverging(V.generalization.rows, V.generalization.band, 'Out-of-sample error by circuit, real driven lines · shaded band ±'+V.generalization.band+'%');
+
+  // ---- Experiment B ----
+  byId('offChart').innerHTML=diverging(V.offsetBacktest.rows, null, 'In-sample calibration error by circuit, generated lines');
+  set('offTiles',
+    tile((V.offsetBacktest.mu>0?'+':'−')+Math.abs(V.offsetBacktest.mu)+'%','offset <span '+TN+'>μ</span>','ink')+
+    tile(V.offsetBacktest.sigma+'%','scatter <span '+TN+'>σ</span>','ink')+
+    tile(String(V.offsetBacktest.n),'circuits · in-sample','ink'));
+  set('offN','n = '+V.offsetBacktest.n);
+
+  // ---- live record from races.js (grows per GP) ----
+  var rec=byId('recList');
+  if(window.CP){
+    var scored=CP.calls.filter(function(c){return c.state==='scored';}).sort(function(a,b){return (b.season-a.season)||(b.round-a.round);});
+    if(scored.length){
+      rec.innerHTML=scored.map(function(c){
+        var V=(CP.verdicts||{})[c.verdict]||{cls:'miss',label:'Miss'};
+        var cls=V.cls, vt=V.label.toUpperCase();
+        return '<a class="row" href="debrief.html?gp='+(c.key||'')+'" style="text-decoration:none">'+
+          '<span class="gp">'+c.label+'</span>'+
+          '<span class="mid">predicted <b style="color:var(--pole)">'+(c.pole||'—')+'</b> · real <b style="color:var(--ink)">'+(c.real||'—')+'</b>'+(c.driver?' ('+c.driver+')':'')+'</span>'+
+          '<span class="chip '+cls+'">'+vt+' '+(c.err||'')+'</span></a>';
+      }).join('');
+      var n=function(v){return scored.filter(function(c){return c.verdict===v;}).length;};
+      var parts=[n('hit')+' hit', n('miss')+' miss in band', n('strong')+' strong'];
+      set('recMeta',scored.length+' scored · '+parts.join(' · ')+' · every call hashed before its session. The full history lives in the '+
+        '<a href="index.html#track-record" style="color:var(--pole)">track record</a>.');
+    } else { rec.innerHTML='<div class="mid" style="padding:20px">Nothing scored yet. The first result follows the next session.</div>'; }
+  }
+
+  // ---- nav status + gh ----
+  if(window.CP){var loc=CP.calls.filter(function(c){return c.state==='locked';}).sort(function(a,b){return a.round-b.round;}),
+    sc=CP.calls.filter(function(x){return x.state==='scored';}),cur=loc.length?loc[0]:(sc.length?sc[sc.length-1]:CP.calls[CP.calls.length-1]), nv=byId('navgp');
+    if(nv&&cur)nv.textContent='R'+cur.round+' · '+cur.venue.toUpperCase();
+    [].forEach.call(document.querySelectorAll('[data-gh]'),function(a){
+      if(CP.repo){a.href=CP.repo;a.target='_blank';a.rel='noopener';}
+      else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});}
+})();
+</script>
+<script src="assets/app.js?v=4" defer></script>
+</body></html>

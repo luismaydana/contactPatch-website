@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>contactPatch — the full lap, computed</title>
+<meta name="description" content="A physics prediction is a whole lap, not one number: speed map, grip budget, braking zones, ERS deployment, aero forces and active aero, all reproduced from the frozen model.">
+<meta name="theme-color" content="#0A0A12">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="canonical" href="https://contactpatch.racing/dossier.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="contactPatch — the full lap, computed">
+<meta property="og:description" content="A physics prediction is a whole lap: speed map, grip budget, braking zones, ERS and aero, all reproduced from the frozen model.">
+<meta property="og:url" content="https://contactpatch.racing/dossier.html">
+<meta property="og:image" content="https://contactpatch.racing/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://contactpatch.racing/assets/og.png">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/brand.css?v=3">
+<style>
+.head{padding-top:52px;padding-bottom:8px}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);margin-top:24px}
+.dtiles .t{background:var(--grid);padding:16px}
+.dtiles .v{font-family:var(--cond);font-weight:900;font-size:26px;line-height:1;color:var(--pole);
+  font-variant-numeric:tabular-nums}
+.dtiles .v.ink{color:var(--ink)}
+.dtiles .l{font-family:var(--mono);font-size:11px;color:var(--celeste-tx);text-transform:uppercase;
+  letter-spacing:.08em;margin-top:6px}
+.gpsel{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.gpsel .gtab{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--celeste-tx);background:transparent;border:1px solid var(--line);padding:11px 15px;cursor:pointer;
+  min-height:42px;transition:border-color .18s ease,color .18s ease,background .18s ease}
+.gpsel .gtab:hover{border-color:var(--pole);color:var(--ink)}
+.gpsel .gtab.on{border-color:var(--pole);color:var(--void);background:var(--pole);font-weight:700}
+.dnote{margin-top:18px;border:1px solid var(--line);border-left:2px solid var(--race);background:var(--pit);
+  padding:12px 16px;font-size:14px;color:var(--ink2)}
+.dnote a{color:var(--pole);text-decoration:underline;text-underline-offset:2px}
+.viz{width:100%;height:auto;display:block;background:var(--void);min-width:500px}
+/* mobile: let wide telemetry charts scroll instead of shrinking labels to ~4px */
+.card>div[id^="viz"]{overflow-x:auto;overflow-y:hidden}
+.card .cap{font-family:var(--mono);font-size:11px;color:var(--celeste);letter-spacing:.14em;
+  text-transform:uppercase;margin-bottom:12px}
+.card .note{font-size:14px;color:var(--ink2);margin-top:14px;max-width:62ch}
+.card .note b{color:var(--ink)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.dgrid.wide{grid-template-columns:1.35fr .65fr}
+@media(max-width:860px){.dgrid,.dgrid.wide{grid-template-columns:1fr}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-family:var(--mono);font-size:11px;
+  color:var(--ink2);letter-spacing:.04em}
+.legend i{display:inline-block;width:22px;height:3px;margin-right:6px;vertical-align:middle}
+.legend i.dash{background:none;border-top:3px dashed currentColor}
+.vlabel{font-family:var(--mono);font-size:11px;fill:var(--celeste-tx)}
+.gline{stroke:var(--line)}
+</style></head>
+<body>
+<a class="skip" href="#map">Skip to content</a>
+<a class="watchvid" href="index.html#top" aria-label="Play the hero film, &ldquo;This is Formula One&rdquo;, on the home page"><span class="pl" aria-hidden="true">▶</span> Watch &ldquo;This is Formula One&rdquo;</a>
+
+<!-- ===== SHARED NAV ===== -->
+<div class="nav">
+  <div class="wrap"><div class="row">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-label="mark"><g stroke="#6674A3" stroke-width="2.4" fill="none" stroke-linecap="square"><path d="M6 16V6H16"/><path d="M48 6H58V16"/><path d="M58 48V58H48"/><path d="M16 58H6V48"/></g><rect x="20" y="13" width="24" height="38" rx="11" fill="#FFEA00"/><g stroke="#0A0A12" stroke-width="2.6" stroke-linecap="round"><line x1="26" y1="32" x2="38" y2="32"/><line x1="32" y1="26" x2="32" y2="38"/></g></svg>
+      <span class="wm">CONTACT<b>PATCH</b></span>
+    </a>
+    <nav class="links">
+      <div class="navitem has-panel">
+        <a href="index.html#track-record">Track record<i class="cv"></i></a>
+        <div class="panel" data-record-panel aria-label="Every call, hit or miss">
+          <div class="ph">Every call · hit or miss</div>
+          <a class="pi" href="debrief.html?gp=Spa"><span class="rr"><b>Spa-Francorchamps</b><i class="chip strong">Strong −2.26%</i></span><span>R10 · Spa</span></a>
+          <a class="pi" href="debrief.html?gp=Budapest"><span class="rr"><b>Budapest</b><i class="chip strong">Strong −4.65%</i></span><span>R11 · Hungaroring</span></a>
+          <a class="pi allrec" href="index.html#track-record"><b>The full record →</b></a>
+        </div>
+      </div>
+      <a href="validation.html">Validation</a>
+      <a href="predict.html">Predict</a>
+      <a href="dossier.html" class="active">Full lap</a>
+      <div class="navitem has-panel">
+        <a href="method.html">Method<i class="cv"></i></a>
+        <div class="panel" aria-label="The method, section by section">
+          <div class="ph">The algorithms · section by section</div>
+          <a class="pi" href="method.html#solver"><b>QSS solver</b><span>Corner speed as a fixed point; two passes</span></a>
+          <a class="pi" href="method.html#ellipse"><b>Friction ellipse</b><span>One grip budget, shared long &amp; lat</span></a>
+          <a class="pi" href="method.html#tyre"><b>The tyre</b><span>Two numbers, load-sensitive, then frozen</span></a>
+          <a class="pi" href="method.html#line"><b>Racing line</b><span>The venue's own 2025 pole lap, filtered</span></a>
+          <a class="pi" href="method.html#power"><b>Power &amp; ERS</b><span>V_CAP anchor · state-of-charge ledger</span></a>
+          <a class="pi" href="method.html#commit"><b>Determinism → hash</b><span>Bit-exact, pre-registered before quali</span></a>
+        </div>
+      </div>
+      <a href="debrief.html">Debrief</a>
+      <a href="index.html#build">Build</a>
+    </nav>
+    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+  </div></div>
+  <div class="navhair"></div>
+</div>
+
+<div class="wrap head">
+  <div class="eyebrow" id="dEyebrow">Hungarian GP 2026 · the full lap</div>
+  <h1>One lap, computed.</h1>
+  <p class="lead">A prediction is a whole lap, not a single number. The pole time is just the integral of
+  everything below it. Every channel on this page comes out of the <b style="color:var(--ink)">frozen model</b>,
+  reproduced bit-for-bit from the pre-registered call. None of it is drawn by hand.</p>
+  <div class="gpsel" id="gpsel" role="tablist" aria-label="Grand Prix"></div>
+  <div id="dNote"></div>
+  <div class="dtiles" id="dTiles"></div>
+</div>
+
+<!-- ===== SPEED: map + trace ===== -->
+<section id="map" tabindex="-1"><div class="wrap">
+  <div class="eyebrow">Speed</div>
+  <h2>Where the car is fast, and where it isn&rsquo;t.</h2>
+  <div class="dgrid">
+    <div class="card">
+      <div class="cap">Racing line · coloured by speed</div>
+      <div id="vizSpeedMap"></div>
+      <div class="legend" id="speedLegend"></div>
+    </div>
+    <div class="card">
+      <div class="cap">Speed over the lap</div>
+      <div id="vizTrace"></div>
+      <p class="note">The lap under a load-sensitive tyre and the friction ellipse.
+      Peak <b id="nTop"></b>, slowest corner <b id="nMin"></b>.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== GRIP BUDGET ===== -->
+<section id="grip"><div class="wrap">
+  <div class="eyebrow">The grip budget</div>
+  <h2>Every point lives inside one ellipse.</h2>
+  <div class="dgrid wide">
+    <div class="card">
+      <div class="cap">g–g diagram · longitudinal vs lateral · coloured by speed</div>
+      <div id="vizGG"></div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center">
+      <p class="note" style="margin-top:0">Each dot is one point on the lap: how hard the car brakes or
+      accelerates (horizontal) against how hard it corners (vertical). The tyre can only spend its grip
+      once, so the cloud is bounded by the <b>friction ellipse</b>. Braking reaches
+      <b id="nBrakeG"></b>, cornering <b id="nLatG"></b>. Nothing sits outside the budget, because the
+      solver never lets it.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== BRAKING + ENERGY ===== -->
+<section id="ers"><div class="wrap">
+  <div class="eyebrow">Braking &amp; energy</div>
+  <h2>Where it stops, and where it spends the battery.</h2>
+  <div class="dgrid">
+    <div class="card">
+      <div class="cap">Braking zones</div>
+      <div id="vizBrake"></div>
+      <p class="note"><b id="nBrakePts"></b> braking points, where the model sheds speed into a corner.</p>
+    </div>
+    <div class="card">
+      <div class="cap">ERS deploy · where the battery lifts the lap</div>
+      <div id="vizErs"></div>
+      <p class="note"><b id="nErs"></b> of the 4&nbsp;MJ budget, spent over <b id="nErsPts"></b>, worth
+      <b id="nErsGain"></b> against the same lap with no ERS.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="cap">Energy ladder · blind model lap</div>
+    <div class="dgrid" style="margin-top:0;align-items:center">
+      <div id="vizLadder"></div>
+      <p class="note" style="margin-top:0">Deploying the fixed 4&nbsp;MJ where it pays turns a
+      <b id="nNoErs"></b> lap into <b id="nGreedy"></b>. The shipped config is the simple
+      <b>greedy</b> deploy, which is canonical and easy to defend. A Bellman DP finds a tighter optimum and
+      is kept as a secondary.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== AERO ===== -->
+<section id="aero"><div class="wrap">
+  <div class="eyebrow">Aerodynamics</div>
+  <h2>Two aero modes, switched by the corner.</h2>
+  <div class="dgrid">
+    <div class="card">
+      <div class="cap">Aero forces vs speed</div>
+      <div id="vizAero"></div>
+      <div class="legend" id="aeroLegend"></div>
+    </div>
+    <div class="card">
+      <div class="cap">Active aero 2026 · high-downforce vs low-drag by segment</div>
+      <div id="vizMode"></div>
+      <p class="note">2026 cars trade downforce for drag on the straights. In the model, straight mode
+      drops the downforce coefficient <b>5.0 → 3.0</b> and drag <b>1.0 → 0.6</b>. Those are illustrative values at
+      a nominal C<sub>L</sub>, since only the grip&times;load product is identified (<a href="method.html#tyre">see method</a>).
+      <b id="nStraight"></b> of the lap runs in low-drag mode.</p>
+    </div>
+  </div>
+  <p class="lead mono" style="font-size:13px;color:var(--celeste);margin-top:22px">
+  Every channel above is <b style="color:var(--ink)">reproduced</b> from the pre-registered frozen model
+  (sha256 <span class="pole" id="nSha"></span>…). Dry pole only, no driver names, just the limit of the 2026 car.
+  <a href="method.html" style="color:var(--pole)">How it works →</a></p>
+</div></section>
+
+<footer class="foot"><div class="wrap"><div class="row">
+  <div><div class="wm">CONTACT<b>PATCH</b></div>
+    <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
+  <div class="links"><a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="method.html">Method</a> · <a href="debrief.html">Debrief</a> · <a href="sitemap.html">Site map</a><br>
+    Open source · <a data-gh href="#">GitHub</a></div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+</div></div></footer>
+
+<script src="data/dossier.js?v=2"></script>
+<script src="data/races.js?v=6"></script>
+<script>
+(function(){
+  var POLE='#FFEA00', RACE='#FF0026', GREEN='#33D17A', CEL='#6674A3', GRID='#2a313a';
+  if(!window.DOSSIER || !Object.keys(window.DOSSIER).length){
+    document.getElementById('map').innerHTML='<div class="wrap"><p class="lead">No dossier data yet. Run export_dossier.py &lt;GP&gt;.</p></div>'; return; }
+
+  // ---- colour ramp: slow (red) -> mid (yellow) -> fast (green) ----
+  function hx(a){return '#'+a.map(function(c){return ('0'+Math.round(c).toString(16)).slice(-2);}).join('');}
+  function ramp(t){ t=Math.max(0,Math.min(1,t));
+    var s=[[0,[255,0,38]],[0.5,[255,234,0]],[1,[51,209,122]]];
+    for(var i=1;i<s.length;i++){ if(t<=s[i][0]){ var a=s[i-1],b=s[i],f=(t-a[0])/(b[0]-a[0]);
+      return hx([0,1,2].map(function(k){return a[1][k]+(b[1][k]-a[1][k])*f;})); } }
+    return hx(s[2][1]); }
+  function mn(a){return Math.min.apply(null,a);} function mx(a){return Math.max.apply(null,a);}
+
+  // ---- track projection (fit x,y into a box, flip y) ----
+  function fitXY(xs,ys,W,H,pad){
+    var xmn=mn(xs),xmx=mx(xs),ymn=mn(ys),ymx=mx(ys);
+    var s=Math.min((W-2*pad)/(xmx-xmn),(H-2*pad)/(ymx-ymn));
+    var ox=(W-s*(xmx-xmn))/2, oy=(H-s*(ymx-ymn))/2;
+    return xs.map(function(x,i){return [ox+s*(x-xmn), H-(oy+s*(ys[i]-ymn))];});
+  }
+  var W=620,H=430,PAD=18, P;
+  function segLine(i,j,color,w){return '<line x1="'+P[i][0].toFixed(1)+'" y1="'+P[i][1].toFixed(1)+
+    '" x2="'+P[j][0].toFixed(1)+'" y2="'+P[j][1].toFixed(1)+'" stroke="'+color+'" stroke-width="'+w+
+    '" stroke-linecap="round"/>';}
+  function basePoly(){return '<polyline points="'+P.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+
+    '" fill="none" stroke="'+GRID+'" stroke-width="3"/>';}
+  function svg(inner,w,h,label){return '<svg viewBox="0 0 '+w+' '+h+'" class="viz" role="img" aria-label="'+(label||'contactPatch telemetry chart, described in the panel caption above')+'">'+inner+'</svg>';}
+  function callByRound(r){ if(window.CP){var f=CP.calls.filter(function(c){return c.round===r;}); if(f.length)return f[0];} return null; }
+  function tile(v,l,y){return '<div class="t"><div class="v'+(y?'':' ink')+'">'+v+'</div><div class="l">'+l+'</div></div>';}
+  function setN(id,v){var e=document.getElementById(id); if(e)e.textContent=v;}
+
+  function render(D){
+  P=fitXY(D.x,D.y,W,H,PAD);
+
+  // ---- 1. speed map ----
+  (function(){
+    var vmn=mn(D.v_kmh),vmx=mx(D.v_kmh),s='';
+    for(var i=0;i<P.length-1;i++) s+=segLine(i,i+1,ramp((D.v_kmh[i]-vmn)/(vmx-vmn)),4.2);
+    document.getElementById('vizSpeedMap').innerHTML=svg(s,W,H,'Racing line coloured by speed, '+Math.round(vmn)+' to '+Math.round(vmx)+' km/h');
+    document.getElementById('speedLegend').innerHTML=
+      '<span><i style="background:'+ramp(0)+'"></i>'+Math.round(vmn)+' km/h</span>'+
+      '<span><i style="background:'+ramp(0.5)+'"></i>mid</span>'+
+      '<span><i style="background:'+ramp(1)+'"></i>'+Math.round(vmx)+' km/h</span>';
+  })();
+
+  // ---- 2. speed trace ----
+  (function(){
+    var w=620,h=210,pad=40, dmax=D.dist[D.dist.length-1]/1000, vmx=mx(D.v_kmh);
+    function X(km){return pad+km/dmax*(w-pad-14);} function Y(v){return h-pad-v/vmx*(h-pad-18);}
+    var grid='';
+    for(var g=100;g<=vmx;g+=100){ grid+='<line class="gline" x1="'+pad+'" y1="'+Y(g)+'" x2="'+(w-14)+'" y2="'+Y(g)+'"/>'+
+      '<text class="vlabel" x="'+(pad-6)+'" y="'+(Y(g)+3)+'" text-anchor="end">'+g+'</text>'; }
+    var pl=D.dist.map(function(d,i){return X(d/1000).toFixed(1)+','+Y(D.v_kmh[i]).toFixed(1);}).join(' ');
+    var ax='<text class="vlabel" x="'+pad+'" y="'+(h-8)+'">0 km</text>'+
+      '<text class="vlabel" x="'+(w-14)+'" y="'+(h-8)+'" text-anchor="end">'+dmax.toFixed(1)+' km</text>'+
+      '<text class="vlabel" x="'+pad+'" y="16">speed (km/h)</text>';
+    document.getElementById('vizTrace').innerHTML=svg(grid+'<polyline points="'+pl+'" fill="none" stroke="'+POLE+'" stroke-width="1.8"/>'+ax,w,h);
+  })();
+
+  // ---- 3. grip budget (g-g) ----
+  (function(){
+    var w=460,h=440,pad=48, xr=[-6.5,2], yr=[0,6.5];
+    function X(g){return pad+(g-xr[0])/(xr[1]-xr[0])*(w-pad-16);}
+    function Y(g){return h-pad-(g-yr[0])/(yr[1]-yr[0])*(h-pad-16);}
+    var grid='';
+    for(var gx=-6;gx<=2;gx+=2) grid+='<line class="gline" x1="'+X(gx)+'" y1="'+(pad-16)+'" x2="'+X(gx)+'" y2="'+Y(0)+'"/>'+
+      '<text class="vlabel" x="'+X(gx)+'" y="'+(h-pad+18)+'" text-anchor="middle">'+gx+'</text>';
+    for(var gy=0;gy<=6;gy+=2) grid+='<line class="gline" x1="'+X(-6.5)+'" y1="'+Y(gy)+'" x2="'+X(2)+'" y2="'+Y(gy)+'"/>'+
+      '<text class="vlabel" x="'+(pad-8)+'" y="'+(Y(gy)+3)+'" text-anchor="end">'+gy+'</text>';
+    var vmn=mn(D.v_kmh),vmx=mx(D.v_kmh),pts='';
+    for(var i=0;i<D.a_lat_g.length;i++)
+      pts+='<circle cx="'+X(D.a_long_g[i]).toFixed(1)+'" cy="'+Y(D.a_lat_g[i]).toFixed(1)+'" r="2" fill="'+
+        ramp((D.v_kmh[i]-vmn)/(vmx-vmn))+'" opacity="0.8"/>';
+    var lab='<text class="vlabel" x="'+(w/2)+'" y="'+(h-6)+'" text-anchor="middle">longitudinal g  (brake ← → accel)</text>'+
+      '<text class="vlabel" x="14" y="'+(h/2)+'" text-anchor="middle" transform="rotate(-90 14 '+(h/2)+')">lateral g</text>';
+    document.getElementById('vizGG').innerHTML=svg(grid+pts+lab,w,h);
+  })();
+
+  // ---- 4. braking zones ----
+  (function(){
+    var s=basePoly();
+    for(var i=0;i<P.length-1;i++) if(D.brake[i]) s+=segLine(i,i+1,POLE,5);
+    document.getElementById('vizBrake').innerHTML=svg(s,W,H);
+  })();
+
+  // ---- 5. ERS deploy ----
+  (function(){
+    var s=basePoly();
+    for(var i=0;i<P.length-1;i++) if(D.deploy[i]) s+=segLine(i,i+1,RACE,5);
+    document.getElementById('vizErs').innerHTML=svg(s,W,H);
+  })();
+
+  // ---- 6. energy ladder ----
+  (function(){
+    var w=300,h=210,pad=30, items=D.ladder, tmx=mx(items.map(function(x){return x.t;})),
+        tmn=mn(items.map(function(x){return x.t;})), lo=tmn-(tmx-tmn)*0.7-0.3, hi=tmx+(tmx-tmn)*0.15+0.1;
+    function Y(t){return h-pad-(t-lo)/(hi-lo)*(h-pad-30);}
+    var bw=70, gap=(w-2*pad-items.length*bw)/(items.length+1), s='', col=[CEL,POLE];
+    items.forEach(function(it,k){ var x=pad+gap*(k+1)+bw*k, y=Y(it.t);
+      s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+(h-pad-y)+'" fill="'+col[k]+'"/>'+
+        '<text class="vlabel" x="'+(x+bw/2)+'" y="'+(y-8)+'" text-anchor="middle" style="fill:var(--ink);font-weight:700">'+secStr(it.t)+'</text>'+
+        '<text class="vlabel" x="'+(x+bw/2)+'" y="'+(h-pad+16)+'" text-anchor="middle">'+it.label+'</text>'; });
+    document.getElementById('vizLadder').innerHTML=svg(s,w,h);
+  })();
+
+  // ---- 7. aero forces ----
+  (function(){
+    var w=620,h=300,pad=46, vmax=mx(D.aero_v_kmh), fmax=mx(D.aero_downforce_corner_kn)*1.06;
+    function X(v){return pad+v/vmax*(w-pad-16);} function Y(f){return h-pad-f/fmax*(h-pad-24);}
+    function poly(arr,color,dash){return '<polyline points="'+D.aero_v_kmh.map(function(v,i){return X(v).toFixed(1)+','+Y(arr[i]).toFixed(1);}).join(' ')+
+      '" fill="none" stroke="'+color+'" stroke-width="2"'+(dash?' stroke-dasharray="5 4"':'')+'/>';}
+    var grid='';
+    for(var g=20;g<=fmax;g+=20) grid+='<line class="gline" x1="'+pad+'" y1="'+Y(g)+'" x2="'+(w-16)+'" y2="'+Y(g)+'"/>'+
+      '<text class="vlabel" x="'+(pad-6)+'" y="'+(Y(g)+3)+'" text-anchor="end">'+g+'</text>';
+    var ax='<text class="vlabel" x="'+(w/2)+'" y="'+(h-6)+'" text-anchor="middle">speed (km/h)</text>'+
+      '<text class="vlabel" x="'+pad+'" y="16">force (kN)</text>';
+    document.getElementById('vizAero').innerHTML=svg(grid+
+      poly(D.aero_downforce_corner_kn,GREEN,0)+poly(D.aero_downforce_straight_kn,GREEN,1)+
+      poly(D.aero_drag_corner_kn,RACE,0)+poly(D.aero_drag_straight_kn,RACE,1)+ax,w,h);
+    document.getElementById('aeroLegend').innerHTML=
+      '<span style="color:'+GREEN+'"><i style="background:'+GREEN+'"></i>downforce · corner</span>'+
+      '<span style="color:'+GREEN+'"><i class="dash"></i>downforce · straight</span>'+
+      '<span style="color:'+RACE+'"><i style="background:'+RACE+'"></i>drag · corner</span>'+
+      '<span style="color:'+RACE+'"><i class="dash"></i>drag · straight</span>';
+  })();
+
+  // ---- 8. active-aero map ----
+  (function(){
+    var s='';
+    for(var i=0;i<P.length-1;i++) s+=segLine(i,i+1, D.straight[i]?POLE:CEL, 4.2);
+    document.getElementById('vizMode').innerHTML=svg(s,W,H)+
+      '<div class="legend"><span style="color:'+CEL+'"><i style="background:'+CEL+'"></i>corner · high downforce</span>'+
+      '<span style="color:'+POLE+'"><i style="background:'+POLE+'"></i>straight · low drag</span></div>';
+  })();
+
+  // ---- header tiles + inline numbers ----
+  function secStr(t){var m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(3).padStart(6,'0');}
+  var straightPct=Math.round(D.straight.reduce(function(a,b){return a+b;},0)/D.n*100);
+  var call=callByRound(D.round), scored=call&&call.state==='scored';
+  // committed pole/sha come from races.js (the authoritative locked values) rather than the re-run
+  var poleShown=(call&&call.pole)||D.pole_str, shaShown=(call&&call.sha)||D.sha8;
+  var pretty=call?call.name:(D.gp||D.name);
+  document.getElementById('dEyebrow').textContent=pretty+' '+(window.CP?CP.season:2026)+' · the full lap';
+  document.getElementById('dTiles').innerHTML=
+    tile(poleShown,scored?'predicted · then scored':'dry pole (locked)',1)+tile('~'+D.top_pred_kmh+' km/h','trap speed')+
+    tile(D.v_min_kmh+' km/h','slowest corner')+tile(D.energy_used_mj+' / 4 MJ','ERS deployed')+
+    tile(shaShown+'…','sha-256 · pre-registered');
+  document.getElementById('dNote').innerHTML = scored ?
+    '<div class="dnote">This lap was already scored. Real <b style="color:var(--ink)">'+(call.real||'')+
+    '</b> ('+(call.err||'')+'). The dossier shows what the model computed; the outcome is in the '+
+    '<a href="debrief.html?gp='+(call.key||'')+'">debrief →</a></div>' : '';
+  var set=setN;
+  set('nTop','~'+D.top_pred_kmh+' km/h'); set('nMin',D.v_min_kmh+' km/h');
+  set('nBrakeG', Math.abs(mn(D.a_long_g)).toFixed(1)+' g'); set('nLatG', mx(D.a_lat_g).toFixed(1)+' g');
+  set('nBrakePts', D.brake.reduce(function(a,b){return a+b;},0)+' points');
+  set('nErs', D.energy_used_mj+' MJ'); set('nErsPts', D.deployed_pts+' points'); set('nErsGain', D.ers_gain_s+' s');
+  set('nNoErs', D.t_no_ers_str); set('nGreedy', D.t_greedy_str);
+  set('nStraight', straightPct+'%'); set('nSha', shaShown);
+  }  // end render(D)
+
+  // ---- resolve which GP to show: from races.js (modular), not hardcoded ----
+  var keys=Object.keys(window.DOSSIER).sort(function(a,b){return (window.DOSSIER[a].round||0)-(window.DOSSIER[b].round||0);});
+  function keyForRound(r){for(var i=0;i<keys.length;i++)if(window.DOSSIER[keys[i]].round===r)return keys[i];return null;}
+  function featuredKey(){
+    if(window.CP){
+      function pick(state){var cs=CP.calls.filter(function(c){return c.state===state&&keyForRound(c.round);});
+        return cs.length?keyForRound(cs[cs.length-1].round):null;}
+      return pick('locked')||pick('scored')||keys[keys.length-1];
+    }
+    return keys[keys.length-1];
+  }
+  var want=new URLSearchParams(location.search).get('gp');
+  var gp=(want&&Object.prototype.hasOwnProperty.call(window.DOSSIER,want))?want:featuredKey();
+
+  // ---- GP selector (shown only when 2+ dossiers exist) ----
+  var sel=document.getElementById('gpsel');
+  sel.innerHTML=keys.map(function(k){var c=callByRound(window.DOSSIER[k].round);
+    return '<button class="gtab" role="tab" data-gp="'+k+'">'+(c?(c.label||c.name):(window.DOSSIER[k].name))+'</button>';}).join('');
+  [].forEach.call(sel.querySelectorAll('.gtab'),function(b){b.onclick=function(){setGP(b.getAttribute('data-gp'));};});
+  function setGP(k){ gp=k; try{history.replaceState(null,'','?gp='+k);}catch(e){}
+    [].forEach.call(sel.querySelectorAll('.gtab'),function(b){var on=b.getAttribute('data-gp')===k;
+      b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');});
+    render(window.DOSSIER[k]);
+  }
+  setGP(gp);
+
+  // ---- nav status from races.js ----
+  if(window.CP){var loc=CP.calls.filter(function(c){return c.state==='locked';}).sort(function(a,b){return a.round-b.round;}),
+    sc=CP.calls.filter(function(x){return x.state==='scored';}),cur=loc.length?loc[0]:(sc.length?sc[sc.length-1]:CP.calls[CP.calls.length-1]), nv=document.getElementById('navgp');
+    if(nv&&cur)nv.textContent='R'+cur.round+' · '+cur.venue.toUpperCase();
+    [].forEach.call(document.querySelectorAll('[data-gh]'),function(a){
+      if(CP.repo){a.href=CP.repo;a.target='_blank';a.rel='noopener';}
+      else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});}
+})();
+</script>
+<script src="assets/app.js?v=4" defer></script>
+</body></html>

@@ -1,0 +1,19 @@
+# ── contactPatch — what NOT to publish ──────────────────────────────
+# Review this before the first push. The web pages + data/ + assets/ are public;
+# everything below stays local (copyright, working tools, build artifacts).
+
+# Social kit: IG post generator, per-GP team PHOTOS (copyright), the deck exporter.
+# These are working assets for Instagram, not part of the public website.
+social/
+
+# Build artifact (the dossier accumulation store; the generated data/dossier.js IS published)
+data/_dossier_store.json
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.vscode/
+.idea/

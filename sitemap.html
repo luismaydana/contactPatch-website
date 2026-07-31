@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>contactPatch — the whole project, one map</title>
+<meta name="description" content="Every page of the contactPatch suite and how they connect: the track record, the predictor, the full-lap dossier, the method, the debrief and the build.">
+<meta name="theme-color" content="#0A0A12">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="canonical" href="https://contactpatch.racing/sitemap.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="contactPatch — the whole project, one map">
+<meta property="og:description" content="Every page of the contactPatch suite and how they connect: track record, predictor, full lap, method, debrief and build.">
+<meta property="og:url" content="https://contactpatch.racing/sitemap.html">
+<meta property="og:image" content="https://contactpatch.racing/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://contactpatch.racing/assets/og.png">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/brand.css?v=3">
+<style>
+.head{padding-top:52px;padding-bottom:8px}
+.graphwrap{margin-top:28px;border:1px solid var(--line);background:
+  radial-gradient(120% 120% at 15% 30%,rgba(255,234,0,.05),transparent 55%),var(--void);
+  overflow-x:auto}
+.graph{width:100%;height:auto;display:block;min-width:720px}
+.gnode rect{fill:var(--pit);stroke:var(--line);stroke-width:1.4;transition:stroke .18s ease,fill .18s ease}
+.gnode:hover rect{stroke:var(--pole);fill:#1b1b26}
+.gnode text.t{font-family:var(--cond);font-weight:800;fill:var(--ink);text-transform:uppercase;letter-spacing:.02em}
+.gnode text.s{font-family:var(--mono);fill:var(--celeste)}
+.gnode.hub rect{fill:#12121c;stroke:var(--pole);stroke-width:2}
+.gnode.hub text.t{fill:var(--pole)}
+.gnode.hot rect{stroke:var(--pole)}
+.gnode.hot text.t{fill:var(--pole)}
+.gchip{font-family:var(--mono);font-weight:700;letter-spacing:.04em}
+.edge{stroke:var(--line);stroke-width:1.6;fill:none}
+.edge.dash{stroke-dasharray:4 5;stroke:#2f2f3d}
+.glegend{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;font-family:var(--mono);font-size:11px;
+  color:var(--ink2);letter-spacing:.04em}
+.glegend i{display:inline-block;width:20px;height:0;border-top:1.6px solid var(--line);margin-right:7px;vertical-align:middle}
+.glegend i.dash{border-top:1.6px dashed #2f2f3d}
+</style></head>
+<body>
+<a class="skip" href="#graph">Skip to content</a>
+<a class="watchvid" href="index.html#top" aria-label="Play the hero film, &ldquo;This is Formula One&rdquo;, on the home page"><span class="pl" aria-hidden="true">▶</span> Watch &ldquo;This is Formula One&rdquo;</a>
+
+<div class="nav">
+  <div class="wrap"><div class="row">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-label="mark"><g stroke="#6674A3" stroke-width="2.4" fill="none" stroke-linecap="square"><path d="M6 16V6H16"/><path d="M48 6H58V16"/><path d="M58 48V58H48"/><path d="M16 58H6V48"/></g><rect x="20" y="13" width="24" height="38" rx="11" fill="#FFEA00"/><g stroke="#0A0A12" stroke-width="2.6" stroke-linecap="round"><line x1="26" y1="32" x2="38" y2="32"/><line x1="32" y1="26" x2="32" y2="38"/></g></svg>
+      <span class="wm">CONTACT<b>PATCH</b></span>
+    </a>
+    <nav class="links">
+      <a href="index.html#track-record">Track record</a>
+      <a href="validation.html">Validation</a>
+      <a href="predict.html">Predict</a>
+      <a href="dossier.html">Full lap</a>
+      <a href="method.html">Method</a>
+      <a href="debrief.html">Debrief</a>
+      <a href="index.html#build">Build</a>
+    </nav>
+    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+  </div></div>
+  <div class="navhair"></div>
+</div>
+
+<div class="wrap head">
+  <div class="eyebrow">The whole project</div>
+  <h1>One map of everything.</h1>
+  <p class="lead">Seven connected pages, one frozen model. Every node is a page, so click to jump.</p>
+  <div class="graphwrap"><div id="graph" tabindex="-1"></div>
+  <div class="glegend">
+    <span><i></i>links to</span>
+    <span><i class="dash"></i>references</span>
+    <span style="color:var(--pole)">yellow = the current call &amp; its full lap</span>
+  </div>
+</div>
+
+<footer class="foot"><div class="wrap"><div class="row">
+  <div><div class="wm">CONTACT<b>PATCH</b></div>
+    <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
+  <div class="links"><a href="index.html">Home</a> · <a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="method.html">Method</a> · <a href="debrief.html">Debrief</a><br>
+    Open source · <a data-gh href="#">GitHub</a></div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+</div></div></footer>
+
+<script src="data/races.js?v=6"></script>
+<script>
+(function(){
+  var N={
+    home:{x:110,y:300,w:150,h:64,t:'Home',s:'the hub',href:'index.html',hub:1},
+    tr:{x:380,y:96,w:172,h:58,t:'Track record',s:'every call',href:'index.html#track-record'},
+    va:{x:380,y:170,w:172,h:52,t:'Validation',s:'how accurate',href:'validation.html'},
+    pr:{x:380,y:284,w:172,h:58,t:'Predict',s:'pick a circuit',href:'predict.html'},
+    fl:{x:660,y:284,w:176,h:58,t:'Full lap',s:'the whole lap',href:'dossier.html',hot:1},
+    me:{x:380,y:384,w:172,h:52,t:'Method',s:'the algorithms',href:'method.html'},
+    de:{x:380,y:462,w:172,h:52,t:'Debrief',s:'every scored call',href:'debrief.html'},
+    bu:{x:380,y:540,w:172,h:52,t:'Build',s:'open · hashed',href:'index.html#build'},
+    gh:{x:660,y:540,w:150,h:44,t:'GitHub',s:'repo',href:'#',sub:1,chip:'at launch',cc:'#6674A3'}
+  };
+  var E=[['home','tr'],['home','va'],['home','pr'],['home','me'],['home','de'],['home','bu'],
+         ['pr','fl'],['bu','gh']];
+  var ED=[['fl','me'],['de','me']];
+  // ---- call sub-nodes built from races.js, so scoring a race updates the map (never hardcoded) ----
+  (function(){
+    if(!(window.CP&&CP.calls))return;
+    var all=CP.calls.slice().sort(function(a,b){return (a.season-b.season)||(a.round-b.round);});
+    // Show what has happened plus the one race that is next. This used to filter on
+    // 'upcoming', a state no race carries any more now that the season is sealed, so
+    // every round drew a node and five of them fell off the bottom of the canvas.
+    var calls=all.filter(function(c){return c.state==='scored'||c.state==='abstention';});
+    var nextSealed=all.filter(function(c){return c.state==='locked';})
+                      .sort(function(a,b){return a.round-b.round;})[0];
+    if(nextSealed) calls.push(nextSealed);
+    calls.sort(function(a,b){return a.round-b.round;});
+    var y=40, latestLocked=null;
+    calls.forEach(function(c){
+      var key='c'+c.round, chip, cc, href;
+      if(c.state==='scored'){ var v=c.verdict;
+        chip=(v==='hit'?'Hit':v==='void'?'Void':'Miss'); cc=(v==='hit'?'#33D17A':v==='void'?'#6674A3':'#FF0026');
+        href=c.link||('debrief.html?gp='+(c.key||c.label)); }
+      else if(c.state==='locked'){ chip='Locked'; cc='#FFEA00'; href=c.link||'predict.html'; latestLocked=key; }
+      else if(c.state==='abstention'){ chip='Protocol'; cc='#6674A3'; href=c.link||'index.html#build'; }
+      else { chip='Not run yet'; cc='#6674A3'; href=c.link||'predict.html'; }
+      if(href.charAt(0)==='#') href='index.html'+href;   // fragment links belong to the home page
+      N[key]={x:672,y:y,w:150,h:44,t:c.venue||c.label,s:'R'+(c.round<10?'0':'')+c.round,href:href,sub:1,chip:chip,cc:cc};
+      E.push(['tr',key]); y+=56;
+    });
+    if(latestLocked) ED.push([latestLocked,'fl']);
+  })();
+  // Height follows the tallest column instead of being a constant, so a node can
+  // never again be drawn outside the canvas and stay in the tab order invisibly.
+  var VB_W=860, VB_H=Math.max(612, 40 + Object.keys(N).filter(function(k){return N[k].sub;}).length*56 + 24);
+  function cx(n){return n.x+n.w/2;} function cy(n){return n.y+n.h/2;}
+  function edge(a,b,dash){var A=N[a],B=N[b];
+    var x1=A.x+A.w, y1=cy(A), x2=B.x, y2=cy(B);
+    if(B.x+B.w<=A.x){x1=A.x;x2=B.x+B.w;}          // B is to the left
+    var mx=(x1+x2)/2;
+    return '<path class="edge'+(dash?' dash':'')+'" d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'"/>';
+  }
+  function node(k){var n=N[k], cls='gnode'+(n.hub?' hub':'')+(n.hot?' hot':'');
+    var ts=n.sub?12.5:16, ss=n.sub?9.5:11, ty=n.sub?n.y+19:n.y+n.h/2-2, sy=ty+15;
+    var chip=n.chip?'<text class="gchip" x="'+(n.x+n.w-10)+'" y="'+(n.y+n.h-9)+'" text-anchor="end" '+
+      'font-size="9.5" fill="'+n.cc+'">'+n.chip+'</text>':'';
+    return '<a class="'+cls+'" href="'+n.href+'"'+(n.href==='#'?' aria-disabled="true"':'')+'>'+
+      '<rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="2"/>'+
+      '<text class="t" x="'+(n.x+14)+'" y="'+ty+'" font-size="'+ts+'">'+n.t+'</text>'+
+      '<text class="s" x="'+(n.x+14)+'" y="'+sy+'" font-size="'+ss+'">'+n.s+'</text>'+chip+'</a>';
+  }
+  var svg='<svg viewBox="0 0 '+VB_W+' '+VB_H+'" class="graph" role="group" aria-label="Site map, links to every page">';
+  E.forEach(function(e){svg+=edge(e[0],e[1],0);});
+  ED.forEach(function(e){svg+=edge(e[0],e[1],1);});
+  Object.keys(N).forEach(function(k){svg+=node(k);});
+  svg+='</svg>';
+  document.getElementById('graph').innerHTML=svg;
+
+  if(window.CP){var loc=CP.calls.filter(function(c){return c.state==='locked';}).sort(function(a,b){return a.round-b.round;}),
+    sc=CP.calls.filter(function(x){return x.state==='scored';}),cur=loc.length?loc[0]:(sc.length?sc[sc.length-1]:CP.calls[CP.calls.length-1]), nv=document.getElementById('navgp');
+    if(nv&&cur)nv.textContent='R'+cur.round+' · '+cur.venue.toUpperCase();
+    [].forEach.call(document.querySelectorAll('[data-gh]'),function(a){
+      if(CP.repo){a.href=CP.repo;a.target='_blank';a.rel='noopener';}
+      else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});}
+})();
+</script>
+<script src="assets/app.js?v=4" defer></script>
+</body></html>

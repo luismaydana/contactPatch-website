@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>contactPatch — a physics model that calls 2026 F1 pole, before the session</title>
+<meta name="description" content="A physics-based F1 2026 lap-time model. The tyre is fit to a single lap and then frozen. Every call is hashed before qualifying and scored afterwards, whether it lands or not.">
+<meta name="theme-color" content="#0A0A12">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="canonical" href="https://contactpatch.racing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="contactPatch — physics that calls 2026 F1 pole before the session">
+<meta property="og:description" content="A physics-based F1 2026 lap-time model, hashed before every session. Hits and misses both get published.">
+<meta property="og:url" content="https://contactpatch.racing/">
+<meta property="og:image" content="https://contactpatch.racing/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://contactpatch.racing/assets/og.png">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="stylesheet" href="assets/brand.css?v=3">
+<style>
+/* ---- hero ---- */
+.hero{position:relative;height:100svh;min-height:600px;overflow:hidden;isolation:isolate;background:var(--void)}
+@media(max-height:560px){.hero{min-height:0}}  /* landscape phones: don't force the CTA below the fold */
+.hero .bg{position:absolute;inset:0;z-index:0;background:
+  radial-gradient(120% 90% at 78% 18%,rgba(255,234,0,.08),transparent 55%),var(--void)}
+/* owned animated hero: the real Hungaroring, drawn in-house. No third party, never a black void. */
+.hero .herotrack{position:absolute;z-index:1;top:50%;right:-6%;transform:translateY(-50%);
+  height:122%;width:auto;pointer-events:none;opacity:.95}
+.hero .herotrack .tk-ghost{fill:none;stroke:var(--line);stroke-width:5.5;stroke-linejoin:round}
+.hero .herotrack .tk-line{fill:none;stroke:var(--pole);stroke-width:5.5;stroke-linecap:round;
+  stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(255,234,0,.5))}
+.hero .herotrack .tk-car{fill:#fff;filter:drop-shadow(0 0 7px var(--pole))}
+.js .hero .herotrack .tk-line{stroke-dasharray:1;stroke-dashoffset:1;animation:tkdraw 2.8s linear .35s forwards}
+@keyframes tkdraw{to{stroke-dashoffset:0}}
+/* the YouTube hero (creator credited) sits OVER the owned track, which stays as the fallback
+   backdrop, so a slow or blocked embed shows the drawn Hungaroring, never a black void */
+.hero .ytwrap{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1s ease}
+.hero .ytwrap.lit{opacity:1}
+.hero .ytwrap iframe{position:absolute;top:50%;left:50%;width:100vw;height:56.25vw;
+  min-height:100%;min-width:177.78vh;transform:translate(-50%,-50%);border:0;
+  filter:saturate(1.05) contrast(1.05) brightness(.62)}
+.hero .grade{position:absolute;inset:0;z-index:2;mix-blend-mode:multiply;
+  background:linear-gradient(200deg,rgba(6,6,12,.5),rgba(6,6,12,.1) 40%,rgba(6,6,12,.85))}
+.hero .credit{position:absolute;left:24px;bottom:20px;z-index:5;font-family:var(--mono);
+  font-size:11px;color:var(--celeste);letter-spacing:.04em;pointer-events:auto}
+.hero .credit:hover{color:var(--pole)}
+/* stays pinned top-left (below the nav) the whole scroll. The video keeps playing off-screen,
+   so a persistent mute control is a courtesy: the source is always one tap away. */
+.snd{position:fixed;left:24px;top:72px;z-index:55;display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);
+  background:rgba(6,6,12,.72);backdrop-filter:blur(6px);border:1px solid var(--celeste);padding:10px 15px;
+  transition:background .2s ease,border-color .2s ease}
+@media(max-width:640px){.snd{top:auto;bottom:18px}}
+@media(prefers-reduced-motion:reduce){.snd{backdrop-filter:none}}
+/* on the home page the sound button owns top:72, so stack Watch-the-video beneath it */
+.watchvid{top:124px}
+@media(max-width:640px){.watchvid{top:auto;bottom:70px}}
+.snd:hover{border-color:var(--pole)}.snd.on{border-color:var(--pole);color:var(--pole)}
+.snd .dot{width:8px;height:8px;border-radius:50%;background:var(--celeste)}.snd.on .dot{background:var(--pole)}
+.snd.hint{border-color:var(--pole);animation:sndPulse 2.2s ease-in-out infinite}
+.snd.hint .dot{background:var(--pole);animation:dotPulse 1.2s ease-in-out infinite}
+@keyframes sndPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,234,0,0);transform:scale(1)}
+  50%{box-shadow:0 0 0 6px rgba(255,234,0,.16);transform:scale(1.035)}}
+@keyframes dotPulse{0%,100%{opacity:.5}50%{opacity:1;box-shadow:0 0 9px var(--pole)}}
+@media(prefers-reduced-motion:reduce){.snd.hint,.snd.hint .dot{animation:none}}
+.hero .scrim{position:absolute;inset:0;z-index:3;background:
+  radial-gradient(120% 78% at 28% 92%,rgba(6,6,12,.88),transparent 60%),
+  linear-gradient(180deg,rgba(6,6,12,.55) 0%,transparent 26%,transparent 46%,rgba(6,6,12,.96) 100%)}
+@media(max-width:820px){.hero .herotrack{right:-26%;height:98%;opacity:.5}}
+@media(max-width:560px){.hero .herotrack{right:-42%;top:40%;height:80%;opacity:.34}}
+@media(prefers-reduced-motion:reduce){
+  .js .hero .herotrack .tk-line{stroke-dashoffset:0;animation:none}
+  .hero .herotrack .tk-car{display:none}}
+.hero .frame{position:absolute;inset:18px;z-index:3;pointer-events:none}
+.hero .frame i{position:absolute;width:24px;height:24px;border-color:var(--celeste);border-style:solid;opacity:.5}
+.hero .frame i:nth-child(1){top:0;left:0;border-width:2px 0 0 2px}
+.hero .frame i:nth-child(2){top:0;right:0;border-width:2px 2px 0 0}
+.hero .frame i:nth-child(3){bottom:0;right:0;border-width:0 2px 2px 0}
+.hero .frame i:nth-child(4){bottom:0;left:0;border-width:0 0 2px 2px}
+.hero .hud{position:relative;z-index:4;height:100%;display:flex;flex-direction:column;justify-content:flex-end;
+  padding-bottom:44px}
+.hero .tag{align-self:flex-start;background:var(--scud);color:#fff;font-family:var(--mono);font-size:11px;
+  font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;display:inline-flex;gap:8px;align-items:center}
+.hero .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.4s steps(1) infinite}
+.hero h1{font-size:clamp(38px,6.6vw,84px);line-height:.92;margin-top:16px;max-width:14ch}
+.hero h1 .y{color:var(--pole)}
+.hero .readout{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-top:22px;flex-wrap:wrap}
+.hero .lap{font-family:var(--cond);font-weight:900;color:var(--pole);font-size:clamp(44px,8vw,86px);line-height:.82}
+.hero .lap small{display:block;font-family:var(--mono);font-weight:500;font-size:12px;color:var(--ink2);
+  letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.hero .rmeta{font-family:var(--mono);font-size:12px;color:var(--ink2);line-height:1.9;text-align:right}
+.hero .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+/* staged entrance: the hero "arrives" on load. fill-mode:both self-completes (no JS, no blank risk). */
+.hero .lap{font-variant-numeric:tabular-nums}
+.js .hero .tag{animation:heroIn .58s cubic-bezier(.2,.7,.2,1) .05s both}
+.js .hero h1{animation:heroIn .62s cubic-bezier(.2,.7,.2,1) .13s both}
+.js .hero .readout{animation:heroIn .62s cubic-bezier(.2,.7,.2,1) .25s both}
+.js .hero .cta{animation:heroIn .62s cubic-bezier(.2,.7,.2,1) .35s both}
+@keyframes heroIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.js .hero .tag,.js .hero h1,.js .hero .readout,.js .hero .cta{animation:none}}
+
+/* ---- track record rows ---- */
+.tr{border:1px solid var(--line)}
+.tr a.row{display:grid;grid-template-columns:52px 1fr auto;gap:18px;align-items:center;padding:18px 20px;
+  border-bottom:1px solid var(--line);transition:background .18s ease}
+@media(max-width:560px){.tr a.row{grid-template-columns:1fr auto;gap:10px 14px}.tr .idx{display:none}}
+.tr a.row:last-child{border-bottom:none}
+.tr a.row:hover{background:var(--pit)}
+.tr .idx{font-family:var(--mono);font-size:12px;color:var(--celeste)}
+.tr .name{font-family:var(--cond);font-weight:800;font-size:26px;text-transform:uppercase;line-height:1}
+.tr .name span{display:block;font-family:var(--sans);font-weight:400;font-size:13px;text-transform:none;
+  color:var(--ink2);margin-top:5px;letter-spacing:0}
+.tr .trdiv{padding:13px 20px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--celeste);background:var(--void)}
+
+.step{position:relative;padding-left:20px}
+.step .n{font-family:var(--mono);color:var(--pole);font-weight:700}
+.code{background:var(--void);border:1px solid var(--line);padding:16px 18px;font-family:var(--mono);
+  font-size:13px;color:var(--ink2)}
+.code .g{color:var(--green)}.code .p{color:var(--pole)}
+</style></head>
+<body>
+<a class="skip" href="#track-record">Skip to content</a>
+<a class="watchvid" href="#top" aria-label="Play the hero film, &ldquo;This is Formula One&rdquo;"><span class="pl" aria-hidden="true">▶</span> Watch &ldquo;This is Formula One&rdquo;</a>
+
+<!-- ===== SHARED NAV ===== -->
+<div class="nav">
+  <div class="wrap"><div class="row">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#6674A3" stroke-width="2.4" fill="none" stroke-linecap="square"><path d="M6 16V6H16"/><path d="M48 6H58V16"/><path d="M58 48V58H48"/><path d="M16 58H6V48"/></g><rect x="20" y="13" width="24" height="38" rx="11" fill="#FFEA00"/><g stroke="#0A0A12" stroke-width="2.6" stroke-linecap="round"><line x1="26" y1="32" x2="38" y2="32"/><line x1="32" y1="26" x2="32" y2="38"/></g></svg>
+      <span class="wm">CONTACT<b>PATCH</b></span>
+    </a>
+    <nav class="links">
+      <div class="navitem has-panel">
+        <a href="#track-record">Track record<i class="cv"></i></a>
+        <div class="panel" data-record-panel aria-label="Every call, hit or miss">
+          <div class="ph">Every call · hit or miss</div>
+          <a class="pi" href="debrief.html?gp=Spa"><span class="rr"><b>Spa-Francorchamps</b><i class="chip strong">Strong −2.26%</i></span><span>R10 · Spa</span></a>
+          <a class="pi" href="debrief.html?gp=Budapest"><span class="rr"><b>Budapest</b><i class="chip strong">Strong −4.65%</i></span><span>R11 · Hungaroring</span></a>
+          <a class="pi allrec" href="#track-record"><b>The full record →</b></a>
+        </div>
+      </div>
+      <a href="validation.html">Validation</a>
+      <a href="predict.html">Predict</a>
+      <a href="dossier.html">Full lap</a>
+      <div class="navitem has-panel">
+        <a href="method.html">Method<i class="cv"></i></a>
+        <div class="panel" aria-label="The method, section by section">
+          <div class="ph">The algorithms · section by section</div>
+          <a class="pi" href="method.html#solver"><b>QSS solver</b><span>Corner speed as a fixed point; two passes</span></a>
+          <a class="pi" href="method.html#ellipse"><b>Friction ellipse</b><span>One grip budget, shared long &amp; lat</span></a>
+          <a class="pi" href="method.html#tyre"><b>The tyre</b><span>Two numbers, load-sensitive, then frozen</span></a>
+          <a class="pi" href="method.html#line"><b>Racing line</b><span>The venue's own 2025 pole lap, filtered</span></a>
+          <a class="pi" href="method.html#power"><b>Power &amp; ERS</b><span>V_CAP anchor · state-of-charge ledger</span></a>
+          <a class="pi" href="method.html#commit"><b>Determinism → hash</b><span>Bit-exact, pre-registered before quali</span></a>
+        </div>
+      </div>
+      <a href="debrief.html">Debrief</a>
+      <a href="#build">Build</a>
+    </nav>
+    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+  </div></div>
+  <div class="navhair"></div>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="top">
+  <div class="bg"></div>
+  <svg class="herotrack" viewBox="0 0 1000 1129" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <path class="tk-ghost" d="M443.4 1006.0 L421.8 988.1 L400.2 970.3 L378.6 952.5 L357.0 934.7 L335.4 916.8 L313.8 899.0 L292.2 881.2 L270.7 863.4 L249.0 845.6 L227.4 827.8 L205.7 810.1 L184.1 792.3 L162.4 774.6 L140.8 756.8 L119.2 738.9 L97.6 721.1 L76.1 703.2 L54.5 685.4 L32.7 667.9 L11.5 649.6 L0.0 625.7 L14.4 607.4 L41.8 603.2 L69.8 604.8 L97.5 608.5 L124.9 614.2 L151.6 622.9 L176.7 635.2 L199.8 650.7 L221.7 668.2 L243.1 686.3 L264.7 704.1 L286.4 722.0 L307.9 739.7 L329.3 757.8 L350.8 775.7 L375.4 787.8 L402.3 783.4 L421.0 763.8 L425.9 736.6 L417.8 710.2 L404.5 685.6 L391.0 661.1 L378.5 636.0 L374.8 609.3 L384.6 583.2 L397.8 558.5 L410.8 533.7 L423.7 508.8 L436.5 483.9 L449.5 459.1 L462.6 434.4 L475.6 409.7 L488.7 384.8 L501.6 360.0 L514.5 335.2 L528.3 310.8 L544.0 287.6 L561.7 266.0 L580.5 245.4 L590.2 220.5 L586.3 192.9 L579.1 165.9 L572.2 138.7 L565.5 111.5 L558.3 84.5 L553.4 57.0 L559.4 30.5 L578.3 10.5 L604.3 0.5 L631.5 3.6 L656.1 16.8 L678.6 33.5 L699.5 52.1 L718.8 72.2 L737.4 93.3 L755.8 114.3 L775.0 134.8 L793.0 156.2 L796.4 180.5 L783.7 204.2 L785.0 230.9 L792.2 258.0 L799.0 285.0 L805.3 312.4 L813.0 339.3 L829.0 361.5 L854.1 371.8 L882.0 374.7 L909.7 378.5 L934.4 390.1 L947.4 413.9 L947.0 441.7 L942.1 469.3 L937.5 496.8 L932.6 524.4 L928.5 552.2 L928.9 579.9 L937.5 606.4 L951.5 630.6 L966.6 654.2 L981.8 677.6 L995.2 702.2 L1000.0 729.3 L993.5 756.2 L977.9 779.4 L958.9 799.9 L939.6 820.2 L920.5 840.6 L901.3 860.9 L882.0 881.3 L862.8 901.7 L843.7 922.2 L824.6 942.6 L805.5 963.1 L786.6 983.8 L767.6 1004.5 L744.7 1016.9 L720.7 1006.5 L702.1 985.6 L684.2 964.0 L665.8 943.0 L645.9 923.3 L624.8 904.9 L601.9 889.1 L574.8 886.7 L552.0 901.3 L546.4 926.9 L559.8 950.6 L581.4 968.5 L603.2 986.0 L625.1 1003.6 L646.9 1021.1 L665.4 1041.5 L672.9 1068.0 L667.5 1095.2 L650.6 1117.0 L625.4 1128.0 L597.7 1125.4 L573.1 1112.7 L551.1 1095.3 L529.8 1077.2 L508.1 1059.5 L486.6 1041.6 L465.0 1023.8 Z"/>
+    <path id="tkpath" class="tk-line" pathLength="1" d="M443.4 1006.0 L421.8 988.1 L400.2 970.3 L378.6 952.5 L357.0 934.7 L335.4 916.8 L313.8 899.0 L292.2 881.2 L270.7 863.4 L249.0 845.6 L227.4 827.8 L205.7 810.1 L184.1 792.3 L162.4 774.6 L140.8 756.8 L119.2 738.9 L97.6 721.1 L76.1 703.2 L54.5 685.4 L32.7 667.9 L11.5 649.6 L0.0 625.7 L14.4 607.4 L41.8 603.2 L69.8 604.8 L97.5 608.5 L124.9 614.2 L151.6 622.9 L176.7 635.2 L199.8 650.7 L221.7 668.2 L243.1 686.3 L264.7 704.1 L286.4 722.0 L307.9 739.7 L329.3 757.8 L350.8 775.7 L375.4 787.8 L402.3 783.4 L421.0 763.8 L425.9 736.6 L417.8 710.2 L404.5 685.6 L391.0 661.1 L378.5 636.0 L374.8 609.3 L384.6 583.2 L397.8 558.5 L410.8 533.7 L423.7 508.8 L436.5 483.9 L449.5 459.1 L462.6 434.4 L475.6 409.7 L488.7 384.8 L501.6 360.0 L514.5 335.2 L528.3 310.8 L544.0 287.6 L561.7 266.0 L580.5 245.4 L590.2 220.5 L586.3 192.9 L579.1 165.9 L572.2 138.7 L565.5 111.5 L558.3 84.5 L553.4 57.0 L559.4 30.5 L578.3 10.5 L604.3 0.5 L631.5 3.6 L656.1 16.8 L678.6 33.5 L699.5 52.1 L718.8 72.2 L737.4 93.3 L755.8 114.3 L775.0 134.8 L793.0 156.2 L796.4 180.5 L783.7 204.2 L785.0 230.9 L792.2 258.0 L799.0 285.0 L805.3 312.4 L813.0 339.3 L829.0 361.5 L854.1 371.8 L882.0 374.7 L909.7 378.5 L934.4 390.1 L947.4 413.9 L947.0 441.7 L942.1 469.3 L937.5 496.8 L932.6 524.4 L928.5 552.2 L928.9 579.9 L937.5 606.4 L951.5 630.6 L966.6 654.2 L981.8 677.6 L995.2 702.2 L1000.0 729.3 L993.5 756.2 L977.9 779.4 L958.9 799.9 L939.6 820.2 L920.5 840.6 L901.3 860.9 L882.0 881.3 L862.8 901.7 L843.7 922.2 L824.6 942.6 L805.5 963.1 L786.6 983.8 L767.6 1004.5 L744.7 1016.9 L720.7 1006.5 L702.1 985.6 L684.2 964.0 L665.8 943.0 L645.9 923.3 L624.8 904.9 L601.9 889.1 L574.8 886.7 L552.0 901.3 L546.4 926.9 L559.8 950.6 L581.4 968.5 L603.2 986.0 L625.1 1003.6 L646.9 1021.1 L665.4 1041.5 L672.9 1068.0 L667.5 1095.2 L650.6 1117.0 L625.4 1128.0 L597.7 1125.4 L573.1 1112.7 L551.1 1095.3 L529.8 1077.2 L508.1 1059.5 L486.6 1041.6 L465.0 1023.8 Z"/>
+    <circle class="tk-car" r="6.5"><animateMotion dur="13s" begin="3s" repeatCount="indefinite" rotate="auto"><mpath href="#tkpath"/></animateMotion></circle>
+  </svg>
+  <div class="ytwrap" aria-hidden="true"><div id="ytplayer"></div></div>
+  <div class="grade"></div>
+  <div class="scrim"></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap hud">
+    <span class="tag" id="heroTag">Latest result · scored</span>
+    <h1>We don&rsquo;t <i>guess</i>.<br><span class="y">We measure.</span></h1>
+    <div class="readout">
+      <div class="lap"><small id="heroLabel">Hungarian GP 2026 · scored</small><span id="heroLap">1:17.207</span></div>
+      <div class="rmeta" id="heroMeta">predicted 1:13.613 · real 1:17.207 (Norris) · −4.65% = 4.19σ<br>sha256 <span class="pole">b22f8479</span>… · preimage released</div>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="debrief.html?gp=Budapest">Read the debrief →</a>
+      <a class="btn ghost" href="method.html">How it works</a>
+    </div>
+  </div>
+  <a class="credit" href="https://www.youtube.com/watch?v=mdnF9R-Bzpg" target="_blank" rel="noopener">Footage: &ldquo;This is Formula One&rdquo; by noway- · YouTube&nbsp;&#8599;</a>
+  <button class="snd hint" id="snd" aria-pressed="false"><span class="dot"></span><span id="sndl">Sound off</span></button>
+</section>
+
+<!-- ===== TRACK RECORD ===== -->
+<section id="track-record" tabindex="-1"><div class="wrap">
+  <div class="eyebrow">The track record</div>
+  <h2>Every call, hit or miss.</h2>
+  <p class="lead">A call goes up hashed <i>before</i> the session runs, and gets scored against FastF1's
+  timing once qualifying is over. The misses go up too, and they are not all the same miss: the scale is the
+  one each call declares about itself. <span class="chip hit" style="margin:0 2px">Hit</span> inside ±σ,
+  <span class="chip miss" style="margin:0 2px">Miss · in band</span> outside σ but inside the call's own 95%
+  band, <span class="chip strong" style="margin:0 2px">Strong miss</span> beyond it, which is the result that
+  forces a re-freeze. Two calls scored so far; both landed outside their bands and both said so.</p>
+  <div class="tr" id="tr" style="margin-top:26px">
+    <a class="row" href="#build">
+      <span class="idx">R09</span>
+      <span class="name">Silverstone<span>No call. The pipeline wasn't frozen yet, so there was nothing honest to post.</span></span>
+      <span class="chip abst">Protocol</span>
+    </a>
+    <a class="row" href="debrief.html?gp=Spa">
+      <span class="idx">R10</span>
+      <span class="name">Spa-Francorchamps<span>Called 1:41.999, real 1:44.361 (Antonelli). The debrief takes the 2.36 s apart. Top speed was the one thing it got right, +1.2%.</span></span>
+      <span class="chip strong">Strong miss −2.26% = 2.04σ</span>
+    </a>
+    <a class="row" href="debrief.html?gp=Budapest">
+      <span class="idx">R11</span>
+      <span class="name">Budapest<span>Called 1:13.613, real 1:17.207 (Norris). Posted as a test of what went wrong at Spa. It answered the question, just not the way we wanted.</span></span>
+      <span class="chip strong">Strong miss −4.65% = 4.19σ</span>
+    </a>
+  </div>
+  <p class="lead mono" style="font-size:13px;color:var(--celeste);margin-top:16px">
+  The tyre is two numbers, fitted across seven circuits and then frozen for the rest of the season. Scored each time on the circuit its own fit was held out from, it lands at σ 1.414%. The floor underneath that is 0.37%, which is how far apart two teammates in the same car qualify, so the gap left to close is real but no longer enormous. The two closest blind calls under the current folds, Silverstone and Miami, landed at −0.43% and −0.66% against their 2026 poles. The circuits that went the other way are written up rather than quietly dropped. <a href="validation.html" style="color:var(--pole)">How accuracy is measured →</a></p>
+
+  <div class="card" style="margin-top:28px;border-left:3px solid var(--pole)">
+    <h3 class="mono" style="font-size:15px;letter-spacing:.1em;text-transform:uppercase">The rest of the season is already sealed</h3>
+    <p class="dim" style="margin-top:10px;font-size:14px;line-height:1.75">
+    Nine calls, one per remaining callable round, committed in a single act under the frozen v4 configuration. The lap times stay sealed until each session runs; the hashes are public now, bound together under one manifest.</p>
+    <div class="code" style="margin-top:14px;word-break:break-all"><span class="cel">manifest</span> <span class="p">caaf244f</span>05cd25bad4ef3eb3afb3da8c8033948a78961b0be16beb1afa56912c</div>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    Locking race by race would have left one hole nothing in the scheme could close: nobody can tell how many circuits were considered and skipped. A model that quietly declines the ones it feels shaky about produces the same evidence as one that calls everything, and scores better. Removing a circuit from a sealed set changes the manifest, so the option stops existing.</p>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    What it costs is said out loud: nine calls made in July cannot learn anything from the season. That is given up on purpose. And the expected result is on the record in advance: <b style="color:var(--ink)">three to eight hits out of nine</b>, centred on 5.5, with a 37% chance of at least one strong miss. Nine out of nine would mean the bands were too wide to be wrong, which is a failure of calibration rather than a triumph.</p>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    Las Vegas is not among them, and the reason is worth reading before the season starts. Its 2025 reference session ran wet, pole set on intermediates, so a dry-line prediction built on it is not a prediction. From v3 the model refuses that input rather than producing a number from it. But the defect list also records the uncomfortable half: this circuit had already been named in writing as the likeliest miss, and the rule that removed it was written afterwards, from facts that were public the whole time. So the season is nine calls, the baseline keeps its tenth, and the head-to-head is declared as nine rounds rather than ten.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px;border-left:3px solid var(--scud)">
+    <h3 class="mono" style="font-size:15px;letter-spacing:.1em;text-transform:uppercase">And the model has a rival it does not beat yet</h3>
+    <p class="dim" style="margin-top:10px;font-size:14px;line-height:1.75">
+    Take a circuit's 2025 pole time and multiply by one constant, 1.0323. That rule, scored under the same seven folds as the physics, lands at <b style="color:var(--ink)">σ 0.99%</b> against the model's 1.414%. Published because it is true, not because it flatters, and two re-freezes have widened the gap rather than closed it.</p>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    Seven circuits cannot separate those two numbers, so this does not say the trivial rule is better. It says the physics has not earned its complexity yet, and that is the honest state of the evidence. The baseline has its own ten sealed calls and the model has nine, so they overlap on nine rounds and the head-to-head is declared over those nine. Las Vegas, where the model abstains and the baseline does not, is reported on its own rather than folded into the comparison. The paired test was declared before any of it runs, so the season settles this instead of an argument — though nine rounds is not enough power to settle it, which the null-model document says outright.</p>
+  </div>
+</div></section>
+
+<!-- ===== METHOD (how it works, placed before the deep miss so the terms are defined first) ===== -->
+<section id="method"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h2>Where the number comes from.</h2>
+  <div class="grid g4" style="margin-top:26px">
+    <div class="card step"><h3 class="mono"><span class="n">01</span> LEARN</h3><p class="dim" style="margin-top:8px;font-size:14px">Two tyre numbers, grip and how it fades under load, are fit to a single real qualifying lap.</p></div>
+    <div class="card step"><h3 class="mono"><span class="n">02</span> FREEZE</h3><p class="dim" style="margin-top:8px;font-size:14px">Those two get locked. They aren't touched again for the rest of the season, on any track.</p></div>
+    <div class="card step"><h3 class="mono"><span class="n">03</span> PREDICT</h3><p class="dim" style="margin-top:8px;font-size:14px">Run the physics on a circuit the model has never seen.</p></div>
+    <div class="card step"><h3 class="mono"><span class="n">04</span> CHECK</h3><p class="dim" style="margin-top:8px;font-size:14px">Score it against real telemetry, in public. Two calls so far. Both missed, and both got traced to a specific cause.</p></div>
+  </div>
+  <p class="lead" style="margin-top:18px">When it's wrong, you can find out why. <i>That was the design goal.</i></p>
+
+  <div class="card" style="margin-top:28px;border-left:3px solid var(--celeste)">
+    <h3 class="mono" style="font-size:15px;letter-spacing:.1em;text-transform:uppercase">What this is not trying to be</h3>
+    <p class="dim" style="margin-top:10px;font-size:14px;line-height:1.75">
+    A Formula 1 team simulates its own car with its own CAD, its own wind-tunnel maps and tyre data nobody outside the paddock sees, on a rig with a driver in it. This is not that and will not become that. Getting closer to a real lap time than a works team is not the goal, because it is not a contest that can be won from public GPS traces.</p>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    There is a floor under everyone, and it is measurable. Two team-mates in identical cars qualify a median <b style="color:var(--ink)">0.37%</b> apart, and that gap is form on the day, traffic, and how the track came to them. No model of a car can see any of it. So 0.37% is the best any car model could ever do, this one currently sits at 1.414%, and the honest ambition is the distance between those, not perfection.</p>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    And the limitation is not vague, it is the dominant error source and it can be measured. Everything here is built from a position trace at <b style="color:var(--ink)">7.7 Hz</b>, one sample every eight metres at racing speed. That is the whole geometric input.</p>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    Follow it into a corner. A slow hairpin has about <b style="color:var(--ink)">twenty samples in the entire corner</b>, and the raw trace carries GPS noise, so curvature has to be smoothed before it can be used. That smoothing spans 75 metres of arc; ninety degrees of the same hairpin is 39. <b style="color:var(--ink)">The filter averages over more corner than the corner has</b>, and what comes out is an average of a curvature the data never resolved.</p>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    Nothing about careful coding fixes that. It is what a racing line reconstructed from public GPS costs, and it is why moving the filter by one step shifts the predicted lap by up to 2.57% &mdash; wider than σ itself. The biggest open problem here is a data problem dressed as a numerical one. The tyre says the same from the other side: a team gets a full model under NDA, this one fits two numbers from a single lap, and downforce is not identified at all.</p>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    What is unusual here is not the accuracy. It is that <b style="color:var(--ink)">the number goes out first and gets graded in public</b>. Teams do not publish a pole prediction before qualifying and let it be scored, and the reason is not that they cannot: a call that misses by a second is a headline on Monday. Being able to afford to be wrong in the open is the whole advantage this project has, and it is what makes the record an experiment rather than a demonstration.</p>
+    <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
+    The clearest evidence of that is on this page. Multiplying last year's pole by one constant scores better than the physics does, and that is published because it is true. A simulator that never runs the comparison never has to find out.</p>
+  </div>
+  <a class="btn ghost" href="method.html" style="margin-top:18px">The algorithms, in full →</a>
+</div></section>
+
+<!-- ===== THE DEBRIEF (teaser; full decompositions live on debrief.html, one per scored call) ===== -->
+<section id="spa"><div class="wrap">
+  <div class="eyebrow">When it misses</div>
+  <h2>Every miss, <span class="pole">taken apart.</span></h2>
+  <p class="lead">Each scored call gets its own page: what was called, what actually happened, and
+  where the difference went, term by term. Spa's 2.26% came down to the racing line the model
+  generates for itself. Budapest's 4.65% turned out to be something else entirely, which is the
+  reason Budapest was worth posting in the first place.</p>
+  <div class="tr" id="debriefList" style="margin-top:26px"></div>
+  <div class="cta" style="margin-top:20px;display:flex;gap:12px">
+    <a class="btn primary" href="debrief.html">Read the debriefs →</a>
+    <a class="btn ghost" href="method.html#line">Why Spa missed</a>
+  </div>
+</div></section>
+
+<!-- ===== BUILD (two engines + why the call is trustworthy) ===== -->
+<section id="build"><div class="wrap">
+  <div class="eyebrow">The build</div>
+  <h2>Two engines. <span class="pole">Only one makes the call.</span></h2>
+  <p class="lead">There's a heavy C++ core for telemetry and line work, and a much lighter Python
+  predictor that produces the number we actually post. Both are open source and both are
+  deterministic: same input, same bits, every time.</p>
+  <div class="grid g2" style="margin-top:26px">
+    <div class="card">
+      <div class="mono" style="font-size:11px;color:var(--celeste);letter-spacing:.14em">ENGINE A · C++</div>
+      <h3 style="font-family:var(--cond);font-weight:800;font-size:24px;margin:8px 0">3-DOF vehicle-dynamics core</h3>
+      <p class="dim" style="font-size:14px">Planar long/lat/yaw + 4 wheel speeds, full Pacejka per wheel, load transfer,
+      thermal tyre, LSD, 8-speed box. It's a telemetry and lap-optimisation tool. It does <b style="color:var(--ink)">not</b> make the calls.</p>
+    </div>
+    <div class="card" style="border-color:#3a3f52">
+      <div class="mono" style="font-size:11px;color:var(--pole);letter-spacing:.14em">ENGINE B · PYTHON</div>
+      <h3 style="font-family:var(--cond);font-weight:800;font-size:24px;margin:8px 0">QSS point-mass predictor</h3>
+      <p class="dim" style="font-size:14px">Quasi-static speed envelope, load-sensitive tyre, friction ellipse, ERS.
+      This is the one that produces the pole time we publish, and that can be <b style="color:var(--ink)">proven wrong</b>.</p>
+    </div>
+  </div>
+  <div class="stats" style="margin-top:16px">
+    <div class="t"><div class="v y">bit-exact</div><div class="l">deterministic · 1 ms Euler · float32</div></div>
+    <div class="t"><div class="v">SHA-256</div><div class="l">every call hashed before the session</div></div>
+    <div class="t"><div class="v">2 params</div><div class="l">tyre fit to one lap, then frozen</div></div>
+    <div class="t"><div class="v">23/23</div><div class="l">C++ tests green on a clean CI runner</div></div>
+  </div>
+  <p class="lead mono" style="font-size:13px;color:var(--celeste);margin-top:16px">One limit worth naming: the fit only pins down grip × load. Downforce isn't identified at all, so C<sub>L</sub> can sit anywhere from 3.5 to 8.0 and still reproduce the same lap.</p>
+  <div class="code" style="margin-top:20px"><span class="cel">$</span> <span class="g">predict_v2.py</span> <span class="p">--score</span> &lt;GP&gt;</div>
+  <p class="dim" style="font-size:14px;margin-top:14px">Open source, every derivation written up, and any <i>lap</i> reproduces bit-for-bit on the reference build.</p>
+  <div class="cta" style="margin-top:18px;display:flex;gap:12px">
+    <a class="btn primary" href="predict.html">Open the predictor</a>
+    <a class="btn ghost" data-gh href="#">See it on GitHub →</a>
+  </div>
+</div></section>
+
+<!-- ===== THE STORY (origin video; set CP.storyVideo in data/races.js when it's uploaded) ===== -->
+<section id="story"><div class="wrap">
+  <div class="eyebrow">The story</div>
+  <h2>Built for 2026, <span class="pole">not adapted to it.</span></h2>
+  <p class="lead">The 2026 regulations rewrote the formula: new chassis, active aero, and a power unit
+  that leans on a 350 kW MGU-K for close to half of everything it does. A reset like that wipes
+  everyone&rsquo;s reference data at the same time, which is the opening this project was built into.
+  The model was written for these rules from its first line, every constant in the ERS ledger comes from
+  the published 2026 spec, and the sealed season above is its first season because there was no earlier
+  formula it ever ran on.</p>
+  <p class="lead">How it started, and why it runs in public, is a longer story than a page section.
+  That story is being recorded as a video, and when it goes up it will play right here. Stay tuned.</p>
+  <div id="storyVideo" style="position:relative;max-width:760px;margin:28px auto 0;aspect-ratio:16/9;border:1px solid var(--line);background:radial-gradient(90% 90% at 50% 40%,rgba(255,234,0,.05),transparent 60%),var(--grid)">
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px">
+      <div aria-hidden="true" style="width:66px;height:66px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center">
+        <span style="display:block;width:0;height:0;border-left:18px solid var(--celeste);border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px"></span>
+      </div>
+      <div style="font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)">Video · not yet available</div>
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--celeste)">recording soon · it premieres here when it&rsquo;s up</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="foot"><div class="wrap"><div class="row">
+  <div>
+    <div class="wm">CONTACT<b>PATCH</b></div>
+    <div class="tagline">Hits and misses both get published. No exceptions.</div>
+  </div>
+  <div class="links">
+    <a href="#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="debrief.html">Debrief</a> · <a href="#story">The story</a> · <a href="sitemap.html">Site map</a><br>
+    Open source · <a data-gh href="#">GitHub</a><br>
+    <span class="cel">$ predict_v2.py --score &lt;GP&gt;</span>
+  </div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+</div></div></footer>
+
+<script>
+  // YouTube hero (creator credited). Autoplay must be muted (browser policy); the owned Hungaroring
+  // SVG sits BEHIND as the fallback, so a slow or blocked embed shows the drawn track, never black.
+  // Sound turns on at the first gesture (allowed then) or via the button. Loops via playlist=self.
+  var YT_ID='mdnF9R-Bzpg', ytPlayer=null, soundOn=false;
+  var snd=document.getElementById('snd'), sndl=document.getElementById('sndl'), ytwrap=document.querySelector('.ytwrap');
+  function onYouTubeIframeAPIReady(){
+    ytPlayer=new YT.Player('ytplayer',{videoId:YT_ID,host:'https://www.youtube-nocookie.com',
+      playerVars:{autoplay:1,mute:1,loop:1,playlist:YT_ID,controls:0,modestbranding:1,rel:0,
+        playsinline:1,disablekb:1,iv_load_policy:3,fs:0,start:0},
+      events:{onReady:function(e){e.target.mute();e.target.playVideo();if(ytwrap)ytwrap.classList.add('lit');},
+        onStateChange:function(e){if(e.data===YT.PlayerState.ENDED){ytPlayer.playVideo();}}}});
+  }
+  function setSound(on){if(!ytPlayer||typeof ytPlayer.unMute!=='function')return;
+    if(snd)snd.classList.remove('hint');
+    if(on){ytPlayer.unMute();ytPlayer.setVolume(60);ytPlayer.playVideo();
+      setTimeout(function(){ if(ytPlayer.isMuted&&ytPlayer.isMuted()){
+        soundOn=false;if(snd){snd.classList.remove('on');snd.setAttribute('aria-pressed','false');
+          snd.title='Your browser blocked autoplay audio. Allow it via the icon in the address bar, then tap again.';}
+        if(sndl)sndl.textContent='Allow audio ↑'; } }, 500);
+    }else{ytPlayer.mute();if(snd)snd.title='';}
+    soundOn=on;if(snd){snd.classList.toggle('on',on);snd.setAttribute('aria-pressed',on);}
+    if(sndl)sndl.textContent=on?'Sound on':'Sound off';}
+  if(snd)snd.addEventListener('click',function(){setSound(!soundOn);});
+  // sound comes on at the first real engagement: a click, a key, a tap, OR a scroll (the video's
+  // intro audio is soft, so it eases in rather than blasting). The visible SOUND button names the source.
+  var gestures=['pointerdown','keydown','touchstart','scroll','wheel'];
+  function firstGesture(){if(!soundOn)setSound(true);
+    gestures.forEach(function(ev){document.removeEventListener(ev,firstGesture);});}
+  gestures.forEach(function(ev){document.addEventListener(ev,firstGesture,{passive:true});});
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="data/races.js?v=6"></script>
+<script>
+  // Render the bits that come from window.CP (single source of truth). Future-proof:
+  // adding/scoring a race = edit data/races.js?v=6; the page re-derives nav + hero + record.
+  (function(){
+    if(!window.CP) return;
+    var calls=CP.calls.slice();
+    function poleSecs(s){var p=String(s).split(':');return parseInt(p[0],10)*60+parseFloat(p[1]);}
+    // The hero features the latest SCORED result, not the next locked call, and that is
+    // deliberate: a locked call under this protocol has nothing to show but a hash, since
+    // its pole time stays sealed until the session runs. The record leads; the sealed
+    // season gets its own block below.
+    var locked=calls.filter(function(c){return c.state==='locked';});
+    var scored=calls.filter(function(c){return c.state==='scored';});
+    var cur=scored.length?scored[scored.length-1]:(locked.length?locked[locked.length-1]:calls[calls.length-1]);
+    var next=locked.length?locked.slice().sort(function(a,b){return a.round-b.round;})[0]:null;
+
+    // nav chip = the next sealed round when one exists, matching every other page
+    var navgp=document.getElementById('navgp'), navc=next||cur;
+    if(navgp)navgp.textContent='R'+navc.round+' · '+navc.venue.toUpperCase();
+
+    var tag=document.getElementById('heroTag'),lbl=document.getElementById('heroLabel'),
+        lap=document.getElementById('heroLap'),meta=document.getElementById('heroMeta');
+    if(cur.state==='locked'){
+      // sealed: the prediction itself is not public yet, so the hash IS the headline
+      if(tag)tag.textContent='Sealed · the hash goes out before the session';
+      if(lbl)lbl.textContent=cur.name+' '+CP.season+' · dry pole, sealed';
+      if(lap){lap.textContent=cur.sha+'…';lap.removeAttribute('data-laptime');lap.style.fontSize='clamp(28px,7vw,64px)';}
+      if(meta)meta.innerHTML='the lap time stays sealed until the session has run<br>dry only, wet voids the call · frozen model v4 · μ +0.102% σ 1.414%';
+    } else if(cur.state==='scored'){
+      var hit=cur.verdict==='hit';
+      var VH=(CP.verdicts||{})[cur.verdict]||{label:'Miss'};
+      if(tag){tag.textContent='Latest result · '+VH.label.toLowerCase();
+        if(!hit&&cur.verdict!=='void')tag.style.background=(cur.verdict==='miss'?'var(--warn)':'var(--scud)');}
+      if(lbl)lbl.textContent=cur.name+' '+CP.season+' · scored';
+      if(lap){lap.textContent=cur.real||cur.pole;lap.removeAttribute('data-laptime');}
+      if(meta)meta.innerHTML='predicted '+cur.pole+' · real <span class="pole">'+(cur.real||'')+'</span> · '+(cur.err||'')+'<br>the model owns it. <a href="debrief.html?gp='+(cur.key||'')+'" style="color:var(--pole)">read the debrief →</a>';
+    }
+
+    var tr=document.getElementById('tr');
+    if(tr){
+      var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+          WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      function qdate(c){ if(!c.sessionDateLocal) return '';
+        var d=new Date(c.sessionDateLocal+'T12:00:00Z');
+        return 'Quali '+WD[d.getUTCDay()]+' '+d.getUTCDate()+' '+MO[d.getUTCMonth()]; }
+      function row(c){
+        var cls,txt;
+        if(c.state==='scored'){var V=(CP.verdicts||{})[c.verdict]||{cls:'miss',short:'Miss'};
+          cls=V.cls;txt=V.short+' '+(c.err||'');}
+        else if(c.state==='locked'){cls='pending';txt='Sealed '+(c.sha||'')+'…';}
+        else if(c.state==='abstention'){cls='abst';txt='Protocol';}
+        else {cls='abst';txt='Not run yet';}
+        var q=qdate(c), note=(q?q+' · ':'')+(c.note||'');
+        return '<a class="row" href="'+(c.link||'#')+'">'+
+          '<span class="idx">R'+(c.round<10?'0':'')+c.round+'</span>'+
+          '<span class="name">'+c.label+'<span>'+note+'</span></span>'+
+          '<span class="chip '+cls+'">'+txt+'</span></a>';
+      }
+      var done=calls.filter(function(c){return c.state!=='upcoming';})
+        .sort(function(a,b){return (b.season-a.season)||(b.round-a.round);});
+      var up=calls.filter(function(c){return c.state==='upcoming';})
+        .sort(function(a,b){return (a.season-b.season)||(a.round-b.round);});
+      tr.innerHTML=done.map(row).join('')
+        +(up.length?'<div class="trdiv">The season ahead</div>'+up.map(row).join(''):'');
+    }
+
+    // debrief teaser: one row per SCORED call, linking to its full decomposition (debrief.html)
+    var dl=document.getElementById('debriefList');
+    if(dl){
+      var scoredCalls=calls.filter(function(c){return c.state==='scored';})
+        .sort(function(a,b){return (b.season-a.season)||(b.round-a.round);});
+      dl.innerHTML=scoredCalls.length ? scoredCalls.map(function(c){
+        var V=(CP.verdicts||{})[c.verdict]||{cls:'miss',short:'Miss'};
+        var cls=V.cls, txt=V.short+' '+(c.err||'');
+        var href='debrief.html'+(c.key?('?gp='+c.key):'');
+        return '<a class="row" href="'+href+'">'+
+          '<span class="idx">R'+(c.round<10?'0':'')+c.round+'</span>'+
+          '<span class="name">'+c.label+'<span>'+(c.note||'')+'</span></span>'+
+          '<span class="chip '+cls+'">'+txt+'</span></a>';
+      }).join('') : '<div class="dim" style="padding:22px 20px">Nothing scored yet. The first debrief goes up after the next session.</div>';
+    }
+
+    [].forEach.call(document.querySelectorAll('[data-gh]'),function(a){
+      if(CP.repo){a.setAttribute('href',CP.repo);a.setAttribute('target','_blank');a.setAttribute('rel','noopener');}
+      else{a.setAttribute('href','#build');a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';
+        if(a.classList.contains('btn'))a.textContent='GitHub · at launch';}
+    });
+
+    // the origin-story video: paste the YouTube ID into CP.storyVideo (data/races.js)
+    // and the placeholder card becomes the embed. Empty string keeps the placeholder.
+    var sv=document.getElementById('storyVideo');
+    if(sv&&CP.storyVideo){sv.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+CP.storyVideo+'" title="The contactPatch story" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';}
+  })();
+</script>
+<script src="assets/app.js?v=4" defer></script>
+</body></html>

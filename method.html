@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>contactPatch — how the model computes a lap</title>
+<meta name="description" content="The algorithms behind contactPatch: a quasi-static point-mass solver, a load-sensitive Pacejka tyre fit to one lap, the friction ellipse, the real-lap racing line, a state-of-charge energy ledger, and bit-exact determinism with SHA-256 pre-registration.">
+<meta name="theme-color" content="#0A0A12">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="canonical" href="https://contactpatch.racing/method.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="contactPatch — how the model computes a lap">
+<meta property="og:description" content="The algorithms, in full: QSS solver, friction ellipse, load-sensitive tyre, racing line, ERS and the deterministic hash.">
+<meta property="og:url" content="https://contactpatch.racing/method.html">
+<meta property="og:image" content="https://contactpatch.racing/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://contactpatch.racing/assets/og.png">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/brand.css?v=3">
+<style>
+.head{padding-top:52px;padding-bottom:8px}
+.mgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start;margin-top:20px}
+@media(max-width:820px){.mgrid{grid-template-columns:1fr}}
+.eq{font-family:var(--mono);font-size:15px;color:var(--ink);background:var(--void);
+  border:1px solid var(--line);border-left:2px solid var(--pole);padding:16px 18px;line-height:1.7;overflow-x:auto}
+.eq .c{color:var(--celeste)}.eq .y{color:var(--pole)}
+.eq small{display:block;font-size:12px;color:var(--celeste);margin-top:8px;line-height:1.5}
+.prose p{color:var(--ink2);margin-top:12px;max-width:60ch}
+.prose p b{color:var(--ink)}
+.prose .kicker{font-family:var(--mono);font-size:12px;color:var(--pole);letter-spacing:.12em;text-transform:uppercase}
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pipe .s{flex:1;min-width:120px;background:var(--pit);border:1px solid var(--line);padding:12px 14px}
+.pipe .s .n{font-family:var(--mono);font-size:11px;color:var(--celeste)}
+.pipe .s .t{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:15px;margin-top:4px}
+.pipe .s.hot{border-color:var(--pole)}.pipe .s.hot .t{color:var(--pole)}
+.callout{border:1px solid var(--line);border-left:2px solid var(--race);background:var(--pit);
+  padding:16px 18px;margin-top:16px}
+.callout .k{font-family:var(--mono);font-size:11px;color:var(--race);letter-spacing:.14em;text-transform:uppercase}
+.callout p{color:var(--ink2);font-size:14px;margin-top:8px}.callout a{color:var(--pole)}
+h3.mh{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size:clamp(22px,2.6vw,30px);
+  line-height:1;margin-bottom:2px}
+.num{font-family:var(--mono);color:var(--pole);font-size:13px;letter-spacing:.1em}
+/* the pipeline as a data-flow graph (input -> files/computations -> output) */
+.flowwrap{margin-top:24px;border:1px solid var(--line);overflow-x:auto;background:
+  radial-gradient(120% 100% at 18% 0%,rgba(255,234,0,.05),transparent 55%),var(--void)}
+.flow{width:100%;height:auto;display:block;min-width:600px;max-width:760px;margin:0 auto}
+.fnode rect{fill:var(--pit);stroke:var(--line);stroke-width:1.4;transition:stroke .18s ease,fill .18s ease}
+.fnode:hover rect{stroke:var(--pole);fill:#1b1b26}
+.fnode text.t{font-family:var(--cond);font-weight:800;fill:var(--ink);text-transform:uppercase;letter-spacing:.02em}
+.fnode text.s{font-family:var(--mono);fill:var(--celeste)}
+.fnode.inp rect{stroke:var(--celeste)}
+.fnode.out rect{fill:#12121c;stroke:var(--pole);stroke-width:2}
+.fnode.out text.t{fill:var(--pole)}
+.fedge{stroke:#3a3f52;stroke-width:1.6;fill:none}
+.fnode.phys rect{stroke:var(--green)}
+.fnode.calib rect{stroke:#E8973A}
+.flegend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-family:var(--mono);font-size:11px;
+  color:var(--ink2);letter-spacing:.04em}
+.flegend i{display:inline-block;width:12px;height:12px;border:2px solid;margin-right:6px;
+  vertical-align:-2px;border-radius:2px}
+/* frozen-configuration table: the committed string, rendered readable */
+.ftab{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.ftab th{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--celeste);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);
+  font-weight:500;white-space:nowrap}
+.ftab td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+.ftab tbody tr:last-child td{border-bottom:0}
+.ftab tbody tr:hover td{background:var(--pit)}
+.ftab td.v{font-family:var(--mono);color:var(--pole);white-space:nowrap}
+.ftab td b{color:var(--ink);font-weight:600}
+@media(max-width:640px){.ftab{font-size:13px}.ftab th,.ftab td{padding:8px 9px}}
+</style></head>
+<body>
+<a class="skip" href="#solver">Skip to content</a>
+<a class="watchvid" href="index.html#top" aria-label="Play the hero film, &ldquo;This is Formula One&rdquo;, on the home page"><span class="pl" aria-hidden="true">▶</span> Watch &ldquo;This is Formula One&rdquo;</a>
+
+<div class="nav">
+  <div class="wrap"><div class="row">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-label="mark"><g stroke="#6674A3" stroke-width="2.4" fill="none" stroke-linecap="square"><path d="M6 16V6H16"/><path d="M48 6H58V16"/><path d="M58 48V58H48"/><path d="M16 58H6V48"/></g><rect x="20" y="13" width="24" height="38" rx="11" fill="#FFEA00"/><g stroke="#0A0A12" stroke-width="2.6" stroke-linecap="round"><line x1="26" y1="32" x2="38" y2="32"/><line x1="32" y1="26" x2="32" y2="38"/></g></svg>
+      <span class="wm">CONTACT<b>PATCH</b></span>
+    </a>
+    <nav class="links">
+      <div class="navitem has-panel">
+        <a href="index.html#track-record">Track record<i class="cv"></i></a>
+        <div class="panel" data-record-panel aria-label="Every call, hit or miss">
+          <div class="ph">Every call · hit or miss</div>
+          <a class="pi" href="debrief.html?gp=Spa"><span class="rr"><b>Spa-Francorchamps</b><i class="chip strong">Strong −2.26%</i></span><span>R10 · Spa</span></a>
+          <a class="pi" href="debrief.html?gp=Budapest"><span class="rr"><b>Budapest</b><i class="chip strong">Strong −4.65%</i></span><span>R11 · Hungaroring</span></a>
+          <a class="pi allrec" href="index.html#track-record"><b>The full record →</b></a>
+        </div>
+      </div>
+      <a href="validation.html">Validation</a>
+      <a href="predict.html">Predict</a>
+      <a href="dossier.html">Full lap</a>
+      <div class="navitem has-panel">
+        <a href="method.html" class="active">Method<i class="cv"></i></a>
+        <div class="panel" aria-label="The method, section by section">
+          <div class="ph">The algorithms · section by section</div>
+          <a class="pi" href="method.html#solver"><b>QSS solver</b><span>Corner speed as a fixed point; two passes</span></a>
+          <a class="pi" href="method.html#ellipse"><b>Friction ellipse</b><span>One grip budget, shared long &amp; lat</span></a>
+          <a class="pi" href="method.html#tyre"><b>The tyre</b><span>Two numbers, load-sensitive, then frozen</span></a>
+          <a class="pi" href="method.html#line"><b>Racing line</b><span>The venue's own 2025 pole lap, filtered</span></a>
+          <a class="pi" href="method.html#power"><b>Power &amp; ERS</b><span>V_CAP anchor · state-of-charge ledger</span></a>
+          <a class="pi" href="method.html#commit"><b>Determinism → hash</b><span>Bit-exact, pre-registered before quali</span></a>
+        </div>
+      </div>
+      <a href="debrief.html">Debrief</a>
+      <a href="index.html#build">Build</a>
+    </nav>
+    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+  </div></div>
+  <div class="navhair"></div>
+</div>
+
+<div class="wrap head">
+  <div class="eyebrow">The method · engineering detail</div>
+  <h1>How the model computes a lap.</h1>
+  <p class="lead">Nothing here is hidden. A quasi-static point-mass solver walks the racing line under a
+  load-sensitive tyre and a friction-ellipse limit, deploys the hybrid, integrates the lap, and commits
+  the result to a hash before the session runs. Every step is below, with the maths that goes with it.</p>
+  <div class="flowwrap"><div id="flow"></div></div>
+  <div class="flegend" id="flegend"></div>
+  <p class="lead mono" style="font-size:12px;color:var(--celeste);margin-top:10px">Two inputs, a track and one
+  lap, run through the frozen model and come out as a single number you can check. Colour marks where each step
+  comes from: most of the lap is first-principles physics, and only the tyre (2 params) and the offset are
+  anchored to data. Click any step to jump to its maths.</p>
+</div>
+
+<!-- 1. QSS solver -->
+<section id="solver" tabindex="-1"><div class="wrap">
+  <div class="eyebrow">03 · The solver</div>
+  <div class="mgrid">
+    <div class="prose">
+      <span class="kicker">Quasi-static point mass</span>
+      <h3 class="mh">The corner speed is a fixed point.</h3>
+      <p>The car is a point mass tracing the line, parametrised by distance <i>s</i>, with local
+      curvature <b>κ(s)</b> (radius <i>R</i> = 1/κ). Cornering needs lateral acceleration
+      <b>a<sub>lat</sub> = v²κ</b>, and the tyre can only supply <b>a<sub>lat</sub> ≤ μ·N/m</b>.</p>
+      <p>The catch is that normal load <b>N</b> isn&rsquo;t constant. Downforce grows with speed, so
+      grip grows with speed, so the maximum corner speed ends up depending on itself. It gets solved as
+      a <b>fixed-point iteration</b>: guess v, compute load and grip, get a new v, repeat until it
+      settles. In practice that takes a few passes.</p>
+    </div>
+    <div>
+      <div class="eq">
+        v<sub>corner</sub> = √( μ(N)·N / (m·κ) )<br>
+        <span class="c">where</span> N = m·g + ½·ρ·<span class="y">C<sub>L</sub></span>·A·v²
+        <small>Downforce ½ρC_L A v² adds load with v² → grip rises with speed → v appears on both
+        sides. Iterate to convergence.</small>
+      </div>
+    </div>
+  </div>
+  <div class="mgrid" style="margin-top:20px">
+    <div class="prose">
+      <span class="kicker">Two passes</span>
+      <h3 class="mh">Backward brakes, forward drives.</h3>
+      <p>With every corner&rsquo;s limit known, two sweeps stitch the profile together. A
+      <b>backward pass</b> walks upstream from each apex applying the maximum <b>braking</b> the
+      tyre allows; a <b>forward pass</b> walks downstream applying the maximum <b>acceleration</b>
+      (engine + hybrid, grip-limited). The realised speed at every point is the
+      <b>pointwise minimum</b> of the three: corner limit, brake limit, drive limit.</p>
+      <p>Integrating gives the lap: sum the time to cross each segment at the local speed.</p>
+    </div>
+    <div>
+      <div class="eq">
+        v(s) = min( v<sub>corner</sub>, v<sub>brake</sub>↤, v<sub>drive</sub>↦ )<br>
+        <span class="c">lap</span> t = Σ Δs / v(s)
+        <small>Backward + forward passes under the ellipse below; the min envelope is the fastest
+        physically-consistent lap on that line.</small>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2. friction ellipse -->
+<section id="ellipse"><div class="wrap">
+  <div class="eyebrow">The grip budget</div>
+  <div class="mgrid">
+    <div class="prose">
+      <span class="kicker">Friction ellipse</span>
+      <h3 class="mh">You can&rsquo;t brake and turn at 100% at once.</h3>
+      <p>Longitudinal and lateral grip share one budget. A tyre at the limit of cornering has nothing
+      left for braking, and the other way round, so the usable combinations trace out an ellipse. That
+      is what <b>couples</b> the two passes: at corner entry the model trades braking away for the
+      lateral grip the corner is already asking for, so brake pressure has to bleed off as steering goes on and the two trade smoothly rather than fighting.</p>
+    </div>
+    <div>
+      <div class="eq">
+        ( a<sub>long</sub> / a<sub>long,max</sub> )² + ( a<sub>lat</sub> / a<sub>lat,max</sub> )² ≤ 1
+        <small>The trajectory rides the edge of this ellipse through the whole braking-to-apex
+        phase, rather than snapping at a fixed brake point.</small>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3. tyre -->
+<section id="tyre"><div class="wrap">
+  <div class="eyebrow">The two numbers</div>
+  <div class="mgrid">
+    <div class="prose">
+      <span class="kicker">Pacejka, load-sensitive</span>
+      <h3 class="mh">Grip drops as load rises.</h3>
+      <p>Peak grip is <b>D = μ<sub>y</sub>·F<sub>z</sub></b>, but the coefficient itself falls with
+      vertical load: <b>μ<sub>y</sub> = p<sub>dy1</sub> + p<sub>dy2</sub>·dfz</b>, with
+      <b>dfz</b> the normalised load and <b>p<sub>dy2</sub> &lt; 0</b>. That negative slope is why
+      piling on downforce buys you less than linear grip, and a lap simulator lives or dies on it.</p>
+      <p>Exactly <b>two parameters</b>, p<sub>dy1</sub> and p<sub>dy2</sub>, are fit, to <b>one</b> real
+      qualifying lap. Everything else is first principles. Then they get <b>frozen</b> for the season.</p>
+    </div>
+    <div>
+      <div class="eq">
+        D = <span class="y">μ<sub>y</sub></span>·F<sub>z</sub><br>
+        <span class="y">μ<sub>y</sub></span> = p<sub>dy1</sub> + p<sub>dy2</sub>·dfz,
+        &nbsp; dfz = (F<sub>z</sub> − F<sub>z0</sub>)/F<sub>z0</sub>
+        <small>Two knobs, frozen once fitted. They now sit at p_dy1 = 1.36, p_dy2 = −0.12; the summer re-freeze moved them down from 1.8 / −0.17, because removing a bias in the racing line took away work the tyre had been quietly doing.</small>
+      </div>
+      <div class="callout">
+        <div class="k">Where this stops being identifiable</div>
+        <p>Lap time only pins down the <b>product</b> μ·load. Downforce C<sub>L</sub> can swing
+        <b>3.5 → 8.0</b> and, as long as μ moves the other way, the lap comes out the same. So the
+        product is what gets reported. Quoting a downforce number here would be false precision.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 4. racing line -->
+<section id="line"><div class="wrap">
+  <div class="eyebrow">The line</div>
+  <div class="mgrid">
+    <div class="prose">
+      <span class="kicker">Minimum curvature</span>
+      <h3 class="mh">Smoothest, within the white lines.</h3>
+      <p>Given the track&rsquo;s usable width, the line is whichever lateral offset minimises total
+      squared curvature <b>∫κ²ds</b>, which is the geometrically smoothest path available. Since
+      <b>v<sub>corner</sub> ∝ κ<sup>−1/2</sup></b>, less curvature means more speed everywhere.</p>
+      <p><b style="color:var(--ink)">Since the summer re-freeze this generated line is history:</b>
+      calls from Zandvoort onward build the line from the venue&rsquo;s real 2025 pole lap GPS,
+      filtered, with no generated geometry and no survey map. This section stays as written
+      because it documents the method the early calls, Spa included, actually ran on. The full
+      why is in the repo&rsquo;s re-freeze document.</p>
+    </div>
+    <div>
+      <div class="eq">
+        minimise ∫ <span class="y">κ(s)²</span> ds &nbsp;<span class="c">s.t.</span>&nbsp; line ∈ track width
+        <small>v_corner ∝ κ^(−1/2): straightening the line is the single biggest lever on lap time.</small>
+      </div>
+      <div class="callout">
+        <div class="k">Where this bit us: Spa</div>
+        <p>A minimum-curvature line can be <b>smoother than any human drives</b>. At Spa the generated
+        line was 36.6% flatter than Antonelli&rsquo;s and 29 m longer, so the model called the lap
+        2.4 s too fast. On his real line the same physics is −0.36%.
+        <a href="debrief.html?gp=Spa">See the debrief →</a></p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5. vcap + ers -->
+<section id="power"><div class="wrap">
+  <div class="eyebrow">Top speed &amp; hybrid</div>
+  <div class="mgrid">
+    <div class="prose">
+      <span class="kicker">V_CAP</span>
+      <h3 class="mh">Last year&rsquo;s top speed, times a measured ratio.</h3>
+      <p>There is no claim here about predicting terminal velocity from aero and power maps. It gets
+      <b>anchored</b> to last year instead, using a measured <b>1.0106</b> top-speed ratio (2026 over
+      2025, from the seven pairs that ran after the mid-season power change; the earlier 1.0037 mixed
+      pre- and post-change sessions and was replaced at the re-freeze for exactly that reason), and the solver&rsquo;s straight-line speed
+      is capped at <b>V_CAP = <span data-vcap>92.2</span> m/s (≈ <span data-vcapk>331.9</span> km/h)</b>.
+      On a grip circuit like <span data-gp>Budapest</span> the entire top-speed term is worth about
+      <b>3.5%</b> of the lap, so the cap barely moves anything. It is a carry-over, and it is labelled
+      as one everywhere it appears.</p>
+    </div>
+    <div>
+      <div class="eq">
+        <span class="c">solver cap</span> V_CAP = <span data-vcap>92.2</span> m/s ≈ <span class="y" data-vcapk>331.9</span> km/h<br>
+        <span class="c">2026/2025 ratio</span> = <span class="y">1.0106</span> &nbsp;(7 post-change pairs, ±2.35%)
+        <small>Top speed is carried over rather than predicted. On this circuit it is about 3.5% of the
+        lap, so it doesn&rsquo;t drive the time. The regulation change lives in the corners and the energy.</small>
+      </div>
+    </div>
+  </div>
+  <div class="mgrid" style="margin-top:20px">
+    <div class="prose">
+      <span class="kicker">ERS: greedy against DP</span>
+      <h3 class="mh">Where to spend 4 MJ.</h3>
+      <p>The battery deploys a fixed budget per lap, and <i>where</i> it goes matters. A Bellman
+      <b>dynamic program</b> over the state <b>(position, speed, energy)</b> finds the true optimum.
+      The frozen config uses the simpler <b>greedy</b> deploy anyway, because it is canonical, its
+      offset is near zero, and it is easier to defend to someone who doesn&rsquo;t trust you. DP stays
+      in as a secondary result with tighter scatter.</p>
+      <p><b style="color:var(--ink)">Since the summer re-freeze the fixed tank is gone too:</b> the
+      prediction path now walks a <b>state-of-charge ledger in track order</b>, draining under
+      deployment and recovering under braking at up to 350 kW, all constants from the published 2026
+      spec and not one of them fitted. Deployment per lap comes out at 7&ndash;9 MJ rather than 4, which
+      is the world the technical directive actually describes
+      (<a href="validation.html" style="color:var(--pole)">the re-freeze →</a>).</p>
+    </div>
+    <div>
+      <div class="eq">
+        <span class="c">state</span> = (position, speed, energy)<br>
+        J*(x) = min<sub>u</sub> [ Δt(x,u) + J*(x&rsquo;) ]
+        <small>Bellman recursion over the deploy decision u at each step. Greedy is the shipped
+        default; DP the theoretical bound.</small>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 6. determinism + commitment -->
+<section id="commit"><div class="wrap">
+  <div class="eyebrow">Why you can trust the number</div>
+  <div class="mgrid">
+    <div class="prose">
+      <span class="kicker">Determinism → commitment</span>
+      <h3 class="mh">Bit-exact, then hashed before the session.</h3>
+      <p>The integrator is <b>semi-implicit (symplectic) Euler at a 1 ms substep</b>, in <b>float32</b>
+      with floating-point contraction <b>off</b>. Same input gives the same bits, which gives the same
+      lap, which gives the same <b>SHA-256</b>. So the prediction string gets hashed and the hash gets
+      published before every qualifying session. After that the number can&rsquo;t be moved by anyone,
+      us included. That is the difference between a <b>falsifiable</b> call and an opinion.</p>
+    </div>
+    <div>
+      <div class="eq">
+        prediction → <span class="c">SHA-256</span> → <span class="y"><span data-sha>b22f8479</span>…</span>
+        <small>Committed pre-session. Reproduce the frozen call bit-for-bit (<span data-gp>Budapest</span> = the hash above;
+        the early Spa lock predates the single-run process, <a href="debrief.html?gp=Spa" style="color:var(--pole)">declared here</a>):</small>
+      </div>
+      <div class="eq" style="border-left-color:var(--line);margin-top:12px">
+        <span class="c">$</span> <span data-tool>predict_race.py</span> <span data-gpkey>Budapest</span>
+      </div>
+    </div>
+  </div>
+  <div class="mgrid" style="margin-top:20px">
+    <div class="prose">
+      <span class="kicker">Model → prediction</span>
+      <h3 class="mh">One offset, honest bands.</h3>
+      <p>The blind model time gets corrected by a single frozen offset, <b>μ = +0.102%</b>, and the
+      scatter around it is <b>σ = 1.414%</b>. Both come from a <b>seven-circuit leave-one-out</b>: fit the
+      tyre on six, predict the seventh, repeat seven times, so every error in the average was measured on
+      a circuit its own fit had never seen. That is what makes these numbers out-of-sample rather than a
+      description of the training set.</p>
+      <p>Bands are <b>Student-t predictive intervals</b> (ν = 6) rather than a flat ±σ, because with seven
+      points σ is itself an estimate: the bands have to pay for where the next error lands <i>and</i> for
+      how well the scatter is even known. The 68% band works out near ±1.639% of lap time and the 95% near
+      ±3.699%, wider than ±σ and ±2σ, and honestly so. The earlier four-circuit figure (μ −0.39%, σ 1.11%)
+      was in-sample and is superseded; the Spa and Budapest calls were made under it and are scored under
+      it, permanently (<a href="validation.html" style="color:var(--pole)">the full re-freeze →</a>).</p>
+    </div>
+    <div>
+      <div class="eq">
+        pole = t<sub>blind</sub> / (1 + <span class="y">μ</span>), &nbsp; μ = +0.102%<br>
+        band<sub>68</sub> = pole · (1 ± T<sub>68</sub>·<span class="y">σ</span>), &nbsp; T<sub>68</sub> = 1.159<br>
+        band<sub>95</sub> = pole · (1 ± T<sub>95</sub>·<span class="y">σ</span>), &nbsp; T<sub>95</sub> = 2.616
+        <small>Offset and σ come from the seven-circuit leave-one-out. Frozen, never re-tuned mid-season.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose" style="margin-top:28px">
+    <span class="kicker">Parc fermé</span>
+    <h3 class="mh">The frozen configuration, in full.</h3>
+    <p>Everything a v4 call depends on is fixed before the session and quoted inside the string that
+    gets hashed. So this table is less a summary of the model than the model itself: change any row and
+    the published SHA-256 stops matching.</p>
+    <div style="overflow-x:auto;margin-top:14px">
+    <table class="ftab">
+      <thead><tr><th>Frozen</th><th>Value</th><th>How it was obtained</th></tr></thead>
+      <tbody>
+        <tr><td>tyre pair (p<sub>dy1</sub>, p<sub>dy2</sub>)</td><td class="v">1.36, −0.12</td><td>fitted on seven circuits, <b>in-sample</b></td></tr>
+        <tr><td>offset μ</td><td class="v">+0.102%</td><td><b>out-of-fold</b>, seven-fold leave-one-out</td></tr>
+        <tr><td>scatter σ</td><td class="v">1.414%</td><td><b>out-of-fold</b>, seven-fold leave-one-out; rose from 1.32% to 1.46% at the v3 re-freeze when a cancelling defect was removed, then fell to 1.414% at v4 when a leak in the calibration itself was closed</td></tr>
+        <tr><td>top-speed ratio</td><td class="v">1.0106</td><td><b>measured</b>, seven 2026/2025 pairs</td></tr>
+        <tr><td>band multipliers</td><td class="v">T₆₈ 1.159 · T₉₅ 2.616</td><td><b>derived</b>: Student-t, ν = 6, ×√(1+1/7)</td></tr>
+        <tr><td>line filter</td><td class="v">Savitzky-Golay, window 9 + box half-width 3</td><td><b>chosen</b>; the spread across both filters (windows 7/11, half-width ±1) is declared in every call as s1</td></tr>
+        <tr><td>MGU-K</td><td class="v">350 kW · 4 MJ store · 7 MJ/lap harvest</td><td>2026 regulations</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="margin-top:14px">The first row and the two after it are doing opposite jobs, and keeping them
+    apart is the reason the bands mean anything. The tyre pair saw all seven circuits, so it is the best
+    available description of what already happened. μ and σ never saw the circuit they were scored on, so
+    they are the estimate of what happens next. Only the second kind belongs anywhere near a band, and a
+    model that quotes its in-sample residual as its accuracy has quietly swapped one for the other.</p>
+  </div>
+  <p class="lead" style="margin-top:26px">Two engines sit behind this: a high-fidelity
+  <b style="color:var(--ink)">3-DOF C++ core</b> for telemetry and line optimisation, and the
+  <b style="color:var(--ink)">QSS point-mass</b> layer above, which is the one that makes the published call.
+  <a href="predict.html" style="color:var(--pole)">Run it on a circuit →</a></p>
+</div></section>
+
+<footer class="foot"><div class="wrap"><div class="row">
+  <div><div class="wm">CONTACT<b>PATCH</b></div>
+    <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
+  <div class="links"><a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="debrief.html">Debrief</a> · <a href="sitemap.html">Site map</a><br>
+    Open source · <a data-gh href="#">GitHub</a></div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+</div></div></footer>
+
+<script src="data/races.js?v=6"></script>
+<script>
+  (function(){ if(!window.CP) return;
+    var locked=CP.calls.filter(function(c){return c.state==='locked';});
+    var sc=CP.calls.filter(function(x){return x.state==='scored';});
+    var cur=locked.length?locked.slice().sort(function(a,b){return a.round-b.round;})[0]:(sc.length?sc[sc.length-1]:CP.calls[CP.calls.length-1]);
+    var n=document.getElementById('navgp'); if(n)n.textContent='R'+cur.round+' · '+cur.venue.toUpperCase();
+    [].forEach.call(document.querySelectorAll('[data-gh]'),function(a){
+      if(CP.repo){a.href=CP.repo;a.target='_blank';a.rel='noopener';}
+      else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});
+    // The worked example must be a SCORED call, not the next sealed one. This block ends
+    // with "reproduce the frozen call bit-for-bit", and that instruction only means
+    // anything once the preimage has been released; pointed at a sealed round it tells
+    // the reader to go and derive a prediction that is supposed to still be sealed.
+    // Scored calls also carry the V_CAP the static prose was written around, so the
+    // circuit named and the numbers shown stay the same circuit.
+    var sc=CP.calls.filter(function(c){return c.state==='scored';});
+    var wc=sc.length?sc[sc.length-1]:null;
+    if(wc){
+      function fill(sel,val){ if(val==null)return; [].forEach.call(document.querySelectorAll(sel),function(e){e.textContent=val;}); }
+      if(wc.vcap){ fill('[data-vcap]',wc.vcap); fill('[data-vcapk]',(wc.vcap*3.6).toFixed(1)); }
+      fill('[data-sha]',wc.sha); fill('[data-gp]',wc.label||wc.name);
+      /* ---- the command needs the key the script accepts (SaoPaulo, not "São Paulo"),
+             and the two predictors reject each other's circuits ---- */
+      fill('[data-gpkey]',wc.key||wc.label||wc.name);
+      fill('[data-tool]',wc.tool||'predict_v2.py');
+    }
+  })();
+</script>
+<script>
+/* method pipeline as a data-flow DAG, mirroring the real code path:
+   load_centerline + tyre fit -> minimum_curvature -> corner_speed -> passes+ERS -> integrate -> offset -> SHA */
+(function(){
+  var N={
+    tg:{x:70,y:16,w:250,h:52,inp:1,t:'Track geometry',s:'centerline + track width'},
+    ol:{x:360,y:16,w:250,h:52,inp:1,t:'One qualifying lap',s:'the tyre is fit to this'},
+    rl:{x:70,y:106,w:250,h:52,t:'Racing line',s:"2025 pole GPS · 5 m · SG(9,3)",href:'#line',o:'phys'},
+    ty:{x:360,y:106,w:250,h:52,t:'Tyre · 2 params, frozen',s:'μ_y = p_dy1 + p_dy2·dfz',href:'#tyre',o:'calib'},
+    ge:{x:190,y:200,w:300,h:52,t:'Grip envelope',s:'corner speed, fixed point',href:'#solver',o:'phys'},
+    pa:{x:170,y:292,w:340,h:56,t:'Brake ◄ · Drive ► + ERS',s:'friction ellipse · energy ledger',href:'#ellipse',o:'phys'},
+    it:{x:190,y:392,w:300,h:52,t:'Integrate the lap',s:'t = Σ Δs / v(s)',href:'#solver',o:'phys'},
+    of:{x:190,y:466,w:300,h:52,t:'Offset + bands',s:'μ = +0.102% · σ = 1.414%',href:'#commit',o:'calib'},
+    sh:{x:190,y:540,w:300,h:52,t:'SHA-256 commit',s:'pre-registered before quali',href:'#commit'},
+    out:{x:170,y:616,w:340,h:56,out:1,t:'Pole + bands + hash',s:'the published, falsifiable call'}
+  };
+  var E=[['tg','rl'],['ol','ty'],['rl','ge'],['ty','ge'],['ge','pa'],['pa','it'],['it','of'],['of','sh'],['sh','out']];
+  function edge(a,b){var A=N[a],B=N[b],x1=A.x+A.w/2,y1=A.y+A.h,x2=B.x+B.w/2,y2=B.y,my=(y1+y2)/2;
+    return '<path class="fedge" marker-end="url(#arr)" d="M'+x1+' '+y1+' C'+x1+' '+my+' '+x2+' '+my+' '+x2+' '+y2+'"/>';}
+  function node(k){var n=N[k],cls='fnode'+(n.inp?' inp':'')+(n.out?' out':'')+(n.o?' '+n.o:'');
+    var inner='<rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="8"/>'+
+      '<text class="t" x="'+(n.x+16)+'" y="'+(n.y+n.h/2-2)+'" font-size="15">'+n.t+'</text>'+
+      '<text class="s" x="'+(n.x+16)+'" y="'+(n.y+n.h/2+15)+'" font-size="10.5">'+n.s+'</text>';
+    return n.href?'<a class="'+cls+'" href="'+n.href+'">'+inner+'</a>':'<g class="'+cls+'">'+inner+'</g>';}
+  var svg='<svg viewBox="0 0 680 688" class="flow" role="img" aria-label="the computation pipeline">'+
+    '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" '+
+    'orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3a3f52"/></marker></defs>';
+  E.forEach(function(e){svg+=edge(e[0],e[1]);});
+  Object.keys(N).forEach(function(k){svg+=node(k);});
+  svg+='</svg>';
+  document.getElementById('flow').innerHTML=svg;
+  var lg=document.getElementById('flegend');
+  if(lg) lg.innerHTML=
+    '<span><i style="border-color:var(--green)"></i>first-principles physics</span>'+
+    '<span><i style="border-color:#E8973A"></i>empirically calibrated · 2 tyre params + offset</span>'+
+    '<span><i style="border-color:var(--celeste)"></i>input</span>'+
+    '<span><i style="border-color:var(--pole)"></i>output</span>';
+})();
+</script>
+<script src="assets/app.js?v=4" defer></script>
+</body></html>

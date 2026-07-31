@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="brand.css">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0A0A12}
+.og{position:relative;width:1200px;height:630px;background:
+  radial-gradient(90% 120% at 82% 12%,rgba(255,234,0,.10),transparent 55%),#0A0A12;
+  padding:70px;display:flex;flex-direction:column;justify-content:space-between}
+.brk{position:absolute;inset:34px;pointer-events:none}
+.brk i{position:absolute;width:52px;height:52px;border-color:#6674A3;border-style:solid;opacity:.55}
+.brk i:nth-child(1){top:0;left:0;border-width:3px 0 0 3px}
+.brk i:nth-child(2){top:0;right:0;border-width:3px 3px 0 0}
+.brk i:nth-child(3){bottom:0;right:0;border-width:0 3px 3px 0}
+.brk i:nth-child(4){bottom:0;left:0;border-width:0 0 3px 3px}
+.row{display:flex;align-items:center;gap:20px}
+.mark{width:64px;height:64px;flex:none}
+.wm{font-family:var(--exp);font-weight:800;font-size:34px;letter-spacing:.03em;text-transform:uppercase;color:#F5F6F8}
+.wm b{color:#FFEA00}
+.tag{font-family:var(--mono);font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:#6674A3}
+h1{font-family:var(--cond);font-weight:900;font-size:76px;line-height:.94;text-transform:uppercase;color:#F5F6F8;margin:0;max-width:16ch}
+h1 .y{color:#FFEA00;font-style:italic}
+.sub{font-family:var(--sans);font-size:22px;color:#AEB8D8;margin-top:18px;max-width:40ch}
+.foot{display:flex;justify-content:space-between;align-items:flex-end}
+.chips{display:flex;gap:10px}
+.chip{font-family:var(--mono);font-size:14px;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid #262633;color:#AEB8D8;padding:8px 14px}
+.chip.p{border-color:#FFEA00;color:#FFEA00}
+.slash{display:flex;gap:6px}
+.slash i{width:10px;height:26px;background:#FFEA00;transform:skewX(-22deg)}
+</style></head>
+<body>
+<div class="og">
+  <div class="brk"><i></i><i></i><i></i><i></i></div>
+  <div class="row">
+    <svg class="mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#12121c"/><g stroke="#6674A3" stroke-width="2.6" fill="none" stroke-linecap="square"><path d="M8 18V8H18"/><path d="M46 8H56V18"/><path d="M56 46V56H46"/><path d="M18 56H8V46"/></g><rect x="21" y="14" width="22" height="36" rx="10" fill="#FFEA00"/><g stroke="#0A0A12" stroke-width="2.8" stroke-linecap="round"><line x1="26" y1="32" x2="38" y2="32"/><line x1="32" y1="26" x2="32" y2="38"/></g></svg>
+    <div><div class="wm">Contact<b>Patch</b></div><div class="tag">Physics · pre-registered · scored</div></div>
+    <div class="slash" style="margin-left:auto"><i></i><i></i><i></i></div>
+  </div>
+  <div>
+    <h1>We don&rsquo;t guess.<br><span class="y">We measure.</span></h1>
+    <div class="sub">A physics model that calls 2026 F1 pole, hashed <b style="color:#F5F6F8">before</b> the session. Hits and misses both published.</div>
+  </div>
+  <div class="foot">
+    <div class="chips"><span class="chip p">SHA-256 locked</span><span class="chip">posted before quali</span><span class="chip">open source</span></div>
+    <div class="tag" style="color:#6674A3">no exceptions</div>
+  </div>
+</div>
+</body></html>

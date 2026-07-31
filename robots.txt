@@ -1,0 +1,5 @@
+# contactPatch — open to indexing.
+User-agent: *
+Allow: /
+
+Sitemap: https://contactpatch.racing/sitemap.xml

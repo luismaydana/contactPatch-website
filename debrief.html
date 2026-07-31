@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>contactPatch — the debrief, every scored call</title>
+<meta name="description" content="Every scored call gets a full decomposition: predicted against real, the delta term by term, and what it says about the model. One page per Grand Prix, misses included.">
+<meta name="theme-color" content="#0A0A12">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="canonical" href="https://contactpatch.racing/debrief.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="contactPatch — the debrief, every scored call">
+<meta property="og:description" content="Every scored call gets a full decomposition: predicted vs real, the delta term by term. Hits and misses both.">
+<meta property="og:url" content="https://contactpatch.racing/debrief.html">
+<meta property="og:image" content="https://contactpatch.racing/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://contactpatch.racing/assets/og.png">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/brand.css?v=3">
+<style>
+.head{padding-top:52px;padding-bottom:8px}
+.gpsel{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.gpsel .gtab{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--celeste-tx);background:transparent;border:1px solid var(--line);padding:11px 15px;cursor:pointer;
+  min-height:42px;transition:border-color .18s ease,color .18s ease,background .18s ease}
+.gpsel .gtab:hover{border-color:var(--pole);color:var(--ink)}
+.gpsel .gtab.on{border-color:var(--pole);color:var(--void);background:var(--pole);font-weight:700}
+.gpsel .gtab .vd{font-weight:700;margin-left:8px}
+.gpsel .gtab.on .vd{opacity:.7}
+.gpsel .gtab .vd.miss{color:var(--warn)}.gpsel .gtab.on .vd.miss{color:var(--void)}
+.gpsel .gtab .vd.strong{color:var(--race)}.gpsel .gtab.on .vd.strong{color:var(--void)}
+.gpsel .gtab .vd.hit{color:var(--green)}
+.gpsel .gtab .vd.void{color:var(--celeste-tx)}
+/* header facts */
+.dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);margin-top:24px}
+.dtiles .t{background:var(--grid);padding:16px}
+.dtiles .v{font-family:var(--cond);font-weight:900;font-size:26px;line-height:1;color:var(--pole);
+  font-variant-numeric:tabular-nums}
+.dtiles .v.ink{color:var(--ink)}.dtiles .v.race{color:var(--race)}.dtiles .v.green{color:var(--green)}
+.dtiles .l{font-family:var(--mono);font-size:11px;color:var(--celeste-tx);text-transform:uppercase;
+  letter-spacing:.08em;margin-top:6px}
+/* waterfall — the delta, term by term */
+.wf{display:flex;align-items:flex-end;gap:10px;height:230px;margin-top:8px}
+.wf .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;height:100%}
+.wf .bar{width:100%;flex-shrink:0;background:var(--celeste);transform:scaleY(0);transform-origin:bottom;
+  transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.wf.grow .bar{transform:scaleY(1)}
+.wf .bar.race{background:var(--race)}.wf .bar.ink{background:var(--ink)}.wf .bar.steel{background:#3a3f52}
+.wf .b:nth-child(2) .bar{transition-delay:.07s}.wf .b:nth-child(3) .bar{transition-delay:.14s}
+.wf .b:nth-child(4) .bar{transition-delay:.21s}.wf .b:nth-child(5) .bar{transition-delay:.28s}
+.wf .cap{font-family:var(--mono);font-size:11px;color:var(--ink2);text-align:center;line-height:1.35}
+.wf .val{font-family:var(--cond);font-weight:800;font-size:16px}
+.wf .val.race{color:var(--race)}.wf .val.dim{color:var(--ink2)}
+@media(prefers-reduced-motion:reduce){.wf .bar{transform:scaleY(1);transition:none}}
+.upside{border:1px solid var(--line);border-left:2px solid var(--green);background:var(--pit);
+  padding:14px 18px;margin-top:22px;display:flex;align-items:baseline;gap:14px}
+.upside .v{font-family:var(--cond);font-weight:900;font-size:24px;color:var(--green);line-height:1}
+.upside .l{font-size:14px;color:var(--ink2)}
+.lockbox{border:1px solid var(--line);border-left:2px solid var(--pole);background:var(--pit);
+  padding:16px 18px;margin-top:26px}
+.lockbox .h{font-family:var(--mono);font-size:11px;color:var(--pole);letter-spacing:.14em;text-transform:uppercase}
+.lockbox p{font-size:14px;color:var(--ink2);margin-top:9px;max-width:82ch}
+.lockbox p b{color:var(--ink)}
+.empty{border:1px solid var(--line);background:var(--pit);padding:34px;margin-top:28px;text-align:center}
+.empty p{color:var(--ink2);max-width:52ch;margin:0 auto}
+</style></head>
+<body>
+<a class="skip" href="#analysis">Skip to content</a>
+<a class="watchvid" href="index.html#top" aria-label="Play the hero film, &ldquo;This is Formula One&rdquo;, on the home page"><span class="pl" aria-hidden="true">▶</span> Watch &ldquo;This is Formula One&rdquo;</a>
+
+<!-- ===== SHARED NAV ===== -->
+<div class="nav">
+  <div class="wrap"><div class="row">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-label="mark"><g stroke="#6674A3" stroke-width="2.4" fill="none" stroke-linecap="square"><path d="M6 16V6H16"/><path d="M48 6H58V16"/><path d="M58 48V58H48"/><path d="M16 58H6V48"/></g><rect x="20" y="13" width="24" height="38" rx="11" fill="#FFEA00"/><g stroke="#0A0A12" stroke-width="2.6" stroke-linecap="round"><line x1="26" y1="32" x2="38" y2="32"/><line x1="32" y1="26" x2="32" y2="38"/></g></svg>
+      <span class="wm">CONTACT<b>PATCH</b></span>
+    </a>
+    <nav class="links">
+      <div class="navitem has-panel">
+        <a href="index.html#track-record">Track record<i class="cv"></i></a>
+        <div class="panel" data-record-panel aria-label="Every call, hit or miss">
+          <div class="ph">Every call · hit or miss</div>
+          <a class="pi" href="debrief.html?gp=Spa"><span class="rr"><b>Spa-Francorchamps</b><i class="chip strong">Strong −2.26%</i></span><span>R10 · Spa</span></a>
+          <a class="pi" href="debrief.html?gp=Budapest"><span class="rr"><b>Budapest</b><i class="chip strong">Strong −4.65%</i></span><span>R11 · Hungaroring</span></a>
+          <a class="pi allrec" href="index.html#track-record"><b>The full record →</b></a>
+        </div>
+      </div>
+      <a href="validation.html">Validation</a>
+      <a href="predict.html">Predict</a>
+      <a href="dossier.html">Full lap</a>
+      <div class="navitem has-panel">
+        <a href="method.html">Method<i class="cv"></i></a>
+        <div class="panel" aria-label="The method, section by section">
+          <div class="ph">The algorithms · section by section</div>
+          <a class="pi" href="method.html#solver"><b>QSS solver</b><span>Corner speed as a fixed point; two passes</span></a>
+          <a class="pi" href="method.html#ellipse"><b>Friction ellipse</b><span>One grip budget, shared long &amp; lat</span></a>
+          <a class="pi" href="method.html#tyre"><b>The tyre</b><span>Two numbers, load-sensitive, then frozen</span></a>
+          <a class="pi" href="method.html#line"><b>Racing line</b><span>The venue's own 2025 pole lap, filtered</span></a>
+          <a class="pi" href="method.html#power"><b>Power &amp; ERS</b><span>V_CAP anchor · state-of-charge ledger</span></a>
+          <a class="pi" href="method.html#commit"><b>Determinism → hash</b><span>Bit-exact, pre-registered before quali</span></a>
+        </div>
+      </div>
+      <a href="debrief.html" class="active">Debrief</a>
+      <a href="index.html#build">Build</a>
+    </nav>
+    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+  </div></div>
+  <div class="navhair"></div>
+</div>
+
+<div class="wrap head">
+  <div class="eyebrow" id="dKicker">When it misses</div>
+  <h1 id="dTitle">It wasn't the physics.</h1>
+  <p class="lead" id="dLead"></p>
+  <div class="gpsel" id="gpsel" role="tablist" aria-label="Grand Prix"></div>
+  <div class="dtiles" id="dTiles"></div>
+</div>
+
+<!-- ===== DELTA DECOMPOSITION ===== -->
+<section id="analysis" tabindex="-1"><div class="wrap">
+  <div id="wfWrap" style="display:none">
+    <div class="eyebrow">Where the delta came from</div>
+    <h2 id="wfTitle">The lap, term by term.</h2>
+    <div class="grid g2" style="margin-top:26px;align-items:start">
+      <div class="card">
+        <div class="mono" id="wfCap" style="font-size:11px;color:var(--celeste);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px"></div>
+        <div class="wf" id="wf"></div>
+      </div>
+      <div>
+        <div class="stats" id="dStats"></div>
+        <p class="lead" id="dDiag" style="font-size:15px"></p>
+        <a class="btn ghost" id="dDiagLink" href="#" style="margin-top:4px">Read the method →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- when there is no miss-decomposition (hit / void) the stats stand alone -->
+  <div id="statsOnly" style="display:none;margin-top:26px">
+    <div class="stats" id="dStats2"></div>
+    <p class="lead" id="dDiag2" style="font-size:15px;margin-top:18px"></p>
+  </div>
+
+  <div class="upside" id="dUpside" style="display:none">
+    <span class="v" id="upV"></span><span class="l" id="upL"></span>
+  </div>
+
+  <div class="lockbox" id="dLock" style="display:none">
+    <div class="h">Lock hygiene, declared rather than buried</div>
+    <p id="lockP"></p>
+  </div>
+
+  <div class="empty" id="dEmpty" style="display:none">
+    <div class="eyebrow" style="justify-content:center">No debrief yet</div>
+    <p id="emptyP">This call is still locked. The debrief goes up once the session has been scored against real telemetry.</p>
+    <div style="margin-top:18px"><a class="btn ghost" href="predict.html">See the locked call →</a>
+      <a class="btn ghost" href="dossier.html">The full lap →</a></div>
+  </div>
+
+  <p class="lead mono" style="font-size:13px;color:var(--celeste);margin-top:28px">
+  Every scored call is measured against public FastF1 timing, and the misses go up the same as the hits.
+  <a href="index.html#track-record" style="color:var(--pole)">The full track record →</a></p>
+</div></section>
+
+<footer class="foot"><div class="wrap"><div class="row">
+  <div><div class="wm">CONTACT<b>PATCH</b></div>
+    <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
+  <div class="links"><a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="method.html">Method</a> · <a href="debrief.html">Debrief</a> · <a href="sitemap.html">Site map</a><br>
+    Open source · <a data-gh href="#">GitHub</a></div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+</div></div></footer>
+
+<script src="data/debriefs.js?v=3"></script>
+<script src="data/races.js?v=6"></script>
+<script>
+(function(){
+  var D_ALL = window.DEBRIEFS || {};
+  function callByRound(r){ if(window.CP){var f=CP.calls.filter(function(c){return c.round===r;}); if(f.length)return f[0];} return null; }
+  function byId(id){return document.getElementById(id);}
+  function set(id,html){var e=byId(id); if(e)e.innerHTML=html;}
+  function show(id,on){var e=byId(id); if(e)e.style.display=on?'':'none';}
+  function tile(v,l,cls){return '<div class="t"><div class="v'+(cls?' '+cls:'')+'">'+v+'</div><div class="l">'+l+'</div></div>';}
+  var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function qdate(c){ if(!c||!c.sessionDateLocal) return '';
+    var d=new Date(c.sessionDateLocal+'T12:00:00Z');
+    return WD[d.getUTCDay()]+' '+d.getUTCDate()+' '+MO[d.getUTCMonth()]; }
+  function statTile(s){return '<div class="t"><div class="v'+(s.hot?' y':'')+'">'+s.v+'</div><div class="l">'+s.l+'</div></div>';}
+
+  // ---- render one debrief ----
+  function render(key){
+    var D = D_ALL[key]; if(!D) return;
+    var call = callByRound(D.round);
+    var verdict = (call && call.verdict) || D.verdict || '';
+    var pretty  = call ? call.name : (D.name || key);
+    var season  = window.CP ? CP.season : 2026;
+
+    set('dKicker', D.kicker || 'The debrief');
+    set('dTitle',  D.title || (pretty+': the debrief'));
+    set('dLead',   D.lead || '');
+
+    // ---- authoritative header facts from races.js ----
+    var facts = '';
+    if(call){
+      facts += tile(call.pole||'—','predicted · pre-registered','');
+      facts += tile((call.real||'—')+(call.driver?' <span style="font-size:14px;color:var(--celeste)">'+call.driver+'</span>':''),'real (FastF1)','ink');
+      var VD=(window.CP&&CP.verdicts&&CP.verdicts[verdict])||null;
+      var vCls=verdict==='hit'?'green':(verdict==='void'?'ink':'race');
+      if(call.err) facts += tile(call.err,'delta',vCls);
+      facts += tile((VD?VD.label:verdict||'scored').toUpperCase(), 'verdict', vCls);
+      if(call.sessionDateLocal) facts += tile(qdate(call),'qualifying · '+season,'ink');
+      if(call.sha) facts += tile(call.sha+'…','sha-256 · locked','ink');
+    }
+    set('dTiles', facts);
+
+    // ---- delta decomposition (optional) ----
+    if(D.waterfall){
+      show('wfWrap',true); show('statsOnly',false);
+      set('wfCap', D.waterfall.cap || '');
+      set('wf', D.waterfall.bars.map(function(b){
+        return '<div class="b"><span class="val '+(b.cls==='race'?'race':(b.cls==='ink'?'':'dim'))+'">'+b.val+'</span>'+
+          '<div class="bar '+(b.cls||'')+'" style="height:'+Math.round(b.h*1.3)+'px"></div>'+
+          '<span class="cap">'+b.cap+'</span></div>';
+      }).join(''));
+      set('dStats', (D.stats||[]).map(statTile).join(''));
+      set('dDiag', D.diagnosis || '');
+      var lk=byId('dDiagLink');
+      if(D.diagnosisHref){ lk.style.display=''; lk.href=D.diagnosisHref; lk.textContent=D.diagnosisText||'The method →'; }
+      else lk.style.display='none';
+      // grow the bars on next frame
+      var wf=byId('wf'); wf.classList.remove('grow'); void wf.offsetWidth; wf.classList.add('grow');
+    } else {
+      show('wfWrap',false);
+      // stats stand alone (a hit or a void has no miss to decompose)
+      if((D.stats&&D.stats.length) || D.diagnosis){
+        show('statsOnly',true);
+        set('dStats2', (D.stats||[]).map(statTile).join(''));
+        set('dDiag2', D.diagnosis || '');
+      } else show('statsOnly',false);
+    }
+
+    // ---- upside callout (optional) ----
+    if(D.upside){ show('dUpside',true); set('upV',D.upside.v); set('upL',D.upside.l); }
+    else show('dUpside',false);
+
+    // ---- lock hygiene note (optional) ----
+    if(D.lockNote){ show('dLock',true); set('lockP',D.lockNote); }
+    else show('dLock',false);
+
+    show('dEmpty',false);
+  }
+
+  // ---- resolve which GP: from races.js (modular), never hardcoded ----
+  var keys = Object.keys(D_ALL).sort(function(a,b){return (D_ALL[a].round||0)-(D_ALL[b].round||0);});
+  function keyForRound(r){for(var i=0;i<keys.length;i++)if(D_ALL[keys[i]].round===r)return keys[i];return null;}
+  function featuredKey(){
+    if(window.CP){
+      var sc = CP.calls.filter(function(c){return c.state==='scored' && keyForRound(c.round);});
+      if(sc.length) return keyForRound(sc[sc.length-1].round);
+    }
+    return keys.length ? keys[keys.length-1] : null;
+  }
+
+  // ---- selector, populated from the debriefs that exist ----
+  var sel=byId('gpsel');
+  if(keys.length){
+    sel.innerHTML = keys.map(function(k){
+      var c=callByRound(D_ALL[k].round), v=(c&&c.verdict)||D_ALL[k].verdict||'';
+      var lab=c?(c.label||c.name):(D_ALL[k].name||k);
+      var vd=v?'<span class="vd '+v+'">'+v+'</span>':'';
+      return '<button class="gtab" role="tab" data-gp="'+k+'">'+lab+vd+'</button>';
+    }).join('');
+    [].forEach.call(sel.querySelectorAll('.gtab'),function(b){b.onclick=function(){setGP(b.getAttribute('data-gp'));};});
+  }
+
+  function setGP(k){
+    try{history.replaceState(null,'','?gp='+k);}catch(e){}
+    [].forEach.call(sel.querySelectorAll('.gtab'),function(b){var on=b.getAttribute('data-gp')===k;
+      b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');});
+    render(k);
+  }
+
+  function wantedCall(w){ return window.CP && CP.calls.filter(function(x){return x.key===w||x.label===w||x.venue===w;})[0]; }
+  function showEmpty(w){
+    show('wfWrap',false); show('statsOnly',false); show('dUpside',false); show('dLock',false);
+    byId('dTiles').innerHTML='';
+    var c=w&&wantedCall(w);
+    if(c && c.state==='scored'){ set('dKicker','Debrief pending'); set('dTitle',c.name+': scored, decomposition next.');
+      set('dLead','This call was scored against real telemetry'+(c.err?' ('+c.err+')':'')+'. The term-by-term decomposition is still being written and goes up shortly.');
+      set('emptyP',(c.label||c.name)+' predicted '+(c.pole||'—')+(c.real?' · real '+c.real:'')+(c.driver?' ('+c.driver+')':'')+'. The decomposed debrief follows shortly.'); }
+    else if(c && c.state==='abstention'){ set('dKicker','Abstention'); set('dTitle',c.name+': no call was made.');
+      set('dLead',c.note||'No call here. The pipeline wasn\'t frozen yet, so there was nothing honest to post.');
+      set('emptyP',(c.label||c.name)+': an abstention rather than a miss. No lock, no prediction, by protocol.'); }
+    else if(c && c.state==='upcoming'){ var q=qdate(c);
+      /* ---- no `tool` means the model cannot call it; promising a lock here
+             would contradict the note printed underneath ---- */
+      var callable=!!c.tool;
+      set('dKicker',callable?'Not run yet':'No call declared'); set('dTitle',c.name+": hasn't run yet.");
+      set('dLead','R'+c.round+' at '+c.venue+' comes later this season.'+(q?' Qualifying is '+q+'.':'')
+        +(callable?' If a call gets locked it will be hashed before the session, and the debrief follows the scoring.'
+                  :' No call is planned here, declared in advance and for a stated reason, so there will be nothing to score.'));
+      set('emptyP',c.note||'Nothing to score here yet.'); }
+    else if(c){ set('dKicker','No debrief yet'); set('dTitle',c.name+': not scored yet.');
+      set('dLead','This call is locked and pre-registered. Its debrief goes up as soon as the session has been scored against real telemetry.'+(qdate(c)?' Qualifying is '+qdate(c)+'.':''));
+      set('emptyP',c.name+' is locked'+(c.pole?' ('+c.pole+')':'')+' but hasn’t raced yet, so the decomposition comes after the session.'); }
+    else { set('dKicker','The debrief'); set('dTitle','No call scored yet.');
+      set('dLead','The first debrief goes up as soon as a locked call has been scored against real telemetry.');
+      set('emptyP','Nothing has been scored yet. The first debrief follows the next session.'); }
+    show('dEmpty',true);
+    [].forEach.call(sel.querySelectorAll('.gtab'),function(b){b.classList.remove('on');b.setAttribute('aria-selected','false');});
+  }
+
+  var want=new URLSearchParams(location.search).get('gp');
+  // latest scored call from races.js — its debrief may not be written yet (scoring is two-step)
+  var latestScored=null;
+  if(window.CP){var ss=CP.calls.filter(function(c){return c.state==='scored';})
+    .sort(function(a,b){return (a.season-b.season)||(a.round-b.round);}); latestScored=ss[ss.length-1]||null;}
+  if(want && Object.prototype.hasOwnProperty.call(D_ALL,want)) setGP(want);              // asked for a debrief that exists
+  else if(want && wantedCall(want)) showEmpty(want);// asked for a real GP with no debrief yet (locked/scored-pending)
+  else if(latestScored && keyForRound(latestScored.round)) setGP(keyForRound(latestScored.round)); // latest scored WITH a debrief
+  else if(latestScored) showEmpty(latestScored.key||latestScored.label); // scored but debrief pending → say so, never a stale one
+  else if(featuredKey()) setGP(featuredKey());
+  else showEmpty(null);                             // nothing scored at all
+
+  // ---- nav status + GitHub links from races.js ----
+  if(window.CP){var loc=CP.calls.filter(function(c){return c.state==='locked';}).sort(function(a,b){return a.round-b.round;}),
+    sc=CP.calls.filter(function(x){return x.state==='scored';}),cur=loc.length?loc[0]:(sc.length?sc[sc.length-1]:CP.calls[CP.calls.length-1]), nv=byId('navgp');
+    if(nv&&cur)nv.textContent='R'+cur.round+' · '+cur.venue.toUpperCase();
+    [].forEach.call(document.querySelectorAll('[data-gh]'),function(a){
+      if(CP.repo){a.href=CP.repo;a.target='_blank';a.rel='noopener';}
+      else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});}
+})();
+</script>
+<script src="assets/app.js?v=4" defer></script>
+</body></html>
