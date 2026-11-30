@@ -21,7 +21,7 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="assets/brand.css?v=3">
+<link rel="stylesheet" href="assets/brand.css?v=5">
 <style>
 .head{padding-top:52px;padding-bottom:8px}
 .mgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start;margin-top:20px}
@@ -114,7 +114,7 @@ h3.mh{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size
       <a href="debrief.html">Debrief</a>
       <a href="index.html#build">Build</a>
     </nav>
-    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <span class="status"><span class="dot"></span><span id="navgp">R23 · YAS MARINA</span></span>
     <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
   </div></div>
   <div class="navhair"></div>
@@ -404,10 +404,10 @@ h3.mh{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size
     <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
   <div class="links"><a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="debrief.html">Debrief</a> · <a href="sitemap.html">Site map</a><br>
     Open source · <a data-gh href="#">GitHub</a></div>
-  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public timing data: FastF1 through Budapest, then the official classification and OpenF1.</div>
 </div></div></footer>
 
-<script src="data/races.js?v=6"></script>
+<script src="data/races.js?v=8"></script>
 <script>
   (function(){ if(!window.CP) return;
     var locked=CP.calls.filter(function(c){return c.state==='locked';});
@@ -417,23 +417,11 @@ h3.mh{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size
     [].forEach.call(document.querySelectorAll('[data-gh]'),function(a){
       if(CP.repo){a.href=CP.repo;a.target='_blank';a.rel='noopener';}
       else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});
-    // The worked example must be a SCORED call, not the next sealed one. This block ends
-    // with "reproduce the frozen call bit-for-bit", and that instruction only means
-    // anything once the preimage has been released; pointed at a sealed round it tells
-    // the reader to go and derive a prediction that is supposed to still be sealed.
-    // Scored calls also carry the V_CAP the static prose was written around, so the
-    // circuit named and the numbers shown stay the same circuit.
-    var sc=CP.calls.filter(function(c){return c.state==='scored';});
-    var wc=sc.length?sc[sc.length-1]:null;
-    if(wc){
-      function fill(sel,val){ if(val==null)return; [].forEach.call(document.querySelectorAll(sel),function(e){e.textContent=val;}); }
-      if(wc.vcap){ fill('[data-vcap]',wc.vcap); fill('[data-vcapk]',(wc.vcap*3.6).toFixed(1)); }
-      fill('[data-sha]',wc.sha); fill('[data-gp]',wc.label||wc.name);
-      /* ---- the command needs the key the script accepts (SaoPaulo, not "São Paulo"),
-             and the two predictors reject each other's circuits ---- */
-      fill('[data-gpkey]',wc.key||wc.label||wc.name);
-      fill('[data-tool]',wc.tool||'predict_v2.py');
-    }
+    // The worked example has to be a call a reader can reproduce from public files: scored,
+    // preimage released, and the V_CAP prose written around the same circuit. Budapest is
+    // that call. The rounds opened in November do not qualify yet: re-running predict_v2.py
+    // needs a FastF1 download, and the archive behind it answers HTTP 401. So the example
+    // stays fixed in the static HTML instead of following the latest scored call.
   })();
 </script>
 <script>
@@ -475,5 +463,5 @@ h3.mh{font-family:var(--cond);font-weight:800;text-transform:uppercase;font-size
     '<span><i style="border-color:var(--pole)"></i>output</span>';
 })();
 </script>
-<script src="assets/app.js?v=4" defer></script>
+<script src="assets/app.js?v=6" defer></script>
 </body></html>

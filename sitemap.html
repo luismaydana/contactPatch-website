@@ -21,13 +21,13 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="assets/brand.css?v=3">
+<link rel="stylesheet" href="assets/brand.css?v=5">
 <style>
 .head{padding-top:52px;padding-bottom:8px}
 .graphwrap{margin-top:28px;border:1px solid var(--line);background:
   radial-gradient(120% 120% at 15% 30%,rgba(255,234,0,.05),transparent 55%),var(--void);
   overflow-x:auto}
-.graph{width:100%;height:auto;display:block;min-width:720px}
+.graph{width:100%;height:auto;display:block;min-width:960px}
 .gnode rect{fill:var(--pit);stroke:var(--line);stroke-width:1.4;transition:stroke .18s ease,fill .18s ease}
 .gnode:hover rect{stroke:var(--pole);fill:#1b1b26}
 .gnode text.t{font-family:var(--cond);font-weight:800;fill:var(--ink);text-transform:uppercase;letter-spacing:.02em}
@@ -63,7 +63,7 @@
       <a href="debrief.html">Debrief</a>
       <a href="index.html#build">Build</a>
     </nav>
-    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <span class="status"><span class="dot"></span><span id="navgp">R23 · YAS MARINA</span></span>
     <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
   </div></div>
   <div class="navhair"></div>
@@ -80,16 +80,17 @@
     <span style="color:var(--pole)">yellow = the current call &amp; its full lap</span>
   </div>
 </div>
+</div>
 
 <footer class="foot"><div class="wrap"><div class="row">
   <div><div class="wm">CONTACT<b>PATCH</b></div>
     <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
   <div class="links"><a href="index.html">Home</a> · <a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="method.html">Method</a> · <a href="debrief.html">Debrief</a><br>
     Open source · <a data-gh href="#">GitHub</a></div>
-  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public timing data: FastF1 through Budapest, then the official classification and OpenF1.</div>
 </div></div></footer>
 
-<script src="data/races.js?v=6"></script>
+<script src="data/races.js?v=8"></script>
 <script>
 (function(){
   var N={
@@ -103,6 +104,7 @@
     bu:{x:380,y:540,w:172,h:52,t:'Build',s:'open · hashed',href:'index.html#build'},
     gh:{x:660,y:540,w:150,h:44,t:'GitHub',s:'repo',href:'#',sub:1,chip:'at launch',cc:'#6674A3'}
   };
+  if(window.CP&&CP.repo){ N.gh.href=CP.repo; N.gh.chip='public'; }
   var E=[['home','tr'],['home','va'],['home','pr'],['home','me'],['home','de'],['home','bu'],
          ['pr','fl'],['bu','gh']];
   var ED=[['fl','me'],['de','me']];
@@ -121,21 +123,21 @@
     var y=40, latestLocked=null;
     calls.forEach(function(c){
       var key='c'+c.round, chip, cc, href;
-      if(c.state==='scored'){ var v=c.verdict;
-        chip=(v==='hit'?'Hit':v==='void'?'Void':'Miss'); cc=(v==='hit'?'#33D17A':v==='void'?'#6674A3':'#FF0026');
+      if(c.state==='scored'){ var v=c.verdict, VV=(CP.verdicts||{})[v]||{short:'Miss'};
+        chip=VV.short; cc=(v==='hit'?'#33D17A':v==='void'?'#6674A3':v==='miss'?'#FFB000':'#FF0026');
         href=c.link||('debrief.html?gp='+(c.key||c.label)); }
-      else if(c.state==='locked'){ chip='Locked'; cc='#FFEA00'; href=c.link||'predict.html'; latestLocked=key; }
+      else if(c.state==='locked'){ chip='Sealed'; cc='#FFEA00'; href=c.link||'predict.html'; latestLocked=key; }
       else if(c.state==='abstention'){ chip='Protocol'; cc='#6674A3'; href=c.link||'index.html#build'; }
       else { chip='Not run yet'; cc='#6674A3'; href=c.link||'predict.html'; }
       if(href.charAt(0)==='#') href='index.html'+href;   // fragment links belong to the home page
-      N[key]={x:672,y:y,w:150,h:44,t:c.venue||c.label,s:'R'+(c.round<10?'0':'')+c.round,href:href,sub:1,chip:chip,cc:cc};
+      N[key]={x:900,y:y,w:150,h:44,t:c.venue||c.label,s:'R'+(c.round<10?'0':'')+c.round,href:href,sub:1,chip:chip,cc:cc};
       E.push(['tr',key]); y+=56;
     });
     if(latestLocked) ED.push([latestLocked,'fl']);
   })();
   // Height follows the tallest column instead of being a constant, so a node can
   // never again be drawn outside the canvas and stay in the tab order invisibly.
-  var VB_W=860, VB_H=Math.max(612, 40 + Object.keys(N).filter(function(k){return N[k].sub;}).length*56 + 24);
+  var VB_W=1080, VB_H=Math.max(612, 40 + Object.keys(N).filter(function(k){return N[k].sub;}).length*56 + 24);
   function cx(n){return n.x+n.w/2;} function cy(n){return n.y+n.h/2;}
   function edge(a,b,dash){var A=N[a],B=N[b];
     var x1=A.x+A.w, y1=cy(A), x2=B.x, y2=cy(B);
@@ -167,5 +169,5 @@
       else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});}
 })();
 </script>
-<script src="assets/app.js?v=4" defer></script>
+<script src="assets/app.js?v=6" defer></script>
 </body></html>

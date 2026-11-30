@@ -1,4 +1,4 @@
-/* contactPatch — shared brand stylesheet (identity v3, black). One sheet, whole suite. */
+/* contactPatch: shared brand stylesheet (identity v3, black). One sheet, whole suite. */
 @import url('https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,900&family=Saira+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700;1,900&family=JetBrains+Mono:wght@400;500;700&display=swap');
 :root{
   --grid:#0A0A12; --void:#000000; --pit:#14141C; --p2:#101018; --line:#262633; --line2:#33384a;
@@ -6,7 +6,7 @@
      --celeste-tx is kept as an alias so both resolve the same. Revert both to #6674A3 for the old shade. */
   --celeste:#7C8AC0; --celeste-tx:#7C8AC0; --pole:#FFEA00; --race:#FF0026; --scud:#D40000;
   --ink:#F5F6F8; --ink2:#AEB8D8; --green:#33D17A; --warn:#FFB000;
-  /* --exp was 'Saira Expanded' — not a real Google family; it silently fell back to Saira, so this is the true face */
+  /* --exp was 'Saira Expanded', not a real Google family; it silently fell back to Saira, so this is the true face */
   --exp:'Saira',system-ui,sans-serif;
   --cond:'Saira Condensed','Saira',system-ui,sans-serif;
   --sans:'Saira',system-ui,'Segoe UI',sans-serif;
@@ -33,13 +33,15 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
   font-family:var(--mono);font-size:12px;font-weight:700;padding:10px 14px}
 .skip:focus{left:8px;top:8px}
 
-/* persistent "watch the video" affordance — fixed top-left below the nav, on every page, so the
+/* persistent "watch the video" affordance: fixed top-left below the nav, on every page, so the
    hero film (which takes a moment to load) is always one tap away. index.html nudges it below its
    sound button. links to the hero on the home page. */
 .watchvid{position:fixed;left:24px;top:72px;z-index:55;display:inline-flex;align-items:center;gap:8px;
   font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);
   background:rgba(6,6,12,.72);backdrop-filter:blur(6px);border:1px solid var(--line);padding:9px 14px;
-  transition:border-color .2s ease,color .2s ease}
+  transition:border-color .2s ease,color .2s ease,opacity .25s ease,visibility 0s}
+.watchvid.away{opacity:0;visibility:hidden;pointer-events:none;
+  transition:border-color .2s ease,color .2s ease,opacity .25s ease,visibility 0s .25s}
 .watchvid:hover,.watchvid:focus-visible{border-color:var(--pole);color:var(--pole)}
 .watchvid .pl{color:var(--pole);font-size:10px}
 @media(max-width:640px){.watchvid{top:auto;bottom:18px}}
@@ -105,12 +107,14 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
 /* hover bridge across the 14px gap so the panel doesn't drop */
 .nav .navitem::after{content:"";position:absolute;top:100%;left:-14px;right:-14px;height:16px}
 .nav .panel{position:absolute;top:calc(100% + 14px);left:-14px;min-width:300px;
+  max-height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;
   background:rgba(8,8,14,.97);backdrop-filter:blur(10px);border:1px solid var(--line);padding:9px;
   opacity:0;visibility:hidden;transform:translateY(-6px);z-index:70;
   box-shadow:0 20px 54px rgba(0,0,0,.6);
   transition:opacity .18s ease,transform .18s ease,visibility 0s .18s}
 .nav .panel::before{content:"";position:absolute;left:-1px;top:-1px;width:13px;height:13px;
   border-top:2px solid var(--pole);border-left:2px solid var(--pole)}
+.nav .links > .navitem:last-of-type .panel{left:auto;right:-14px}
 .nav .navitem:hover > .panel,.nav .navitem:focus-within > .panel{
   opacity:1;visibility:visible;transform:translateY(0);
   transition:opacity .18s ease,transform .18s ease}
@@ -132,13 +136,14 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
 @media(prefers-reduced-motion:reduce){
   .nav .panel{transition:none}.nav .navitem > a .cv{transition:none}}
 @media(max-width:1040px){
-  /* below the hamburger breakpoint there is no hover — flatten each panel into an indented sub-list */
+  /* below the hamburger breakpoint there is no hover, so flatten each panel into an indented sub-list */
   .nav .navitem{flex-direction:column;align-items:stretch;width:100%}
   .nav .navitem > a{padding:13px 0;font-size:13px;border-bottom:1px solid var(--line);
     justify-content:space-between}
   .nav .navitem > a .cv{display:none}
   .nav .navitem::after{display:none}
-  .nav .panel{position:static;opacity:1;visibility:visible;transform:none;min-width:0;
+  .nav .links{max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);overflow-y:auto;overscroll-behavior:contain}
+  .nav .panel{position:static;opacity:1;visibility:visible;transform:none;min-width:0;max-height:none;overflow:visible;
     background:transparent;border:none;box-shadow:none;backdrop-filter:none;padding:2px 0 6px 12px;
     border-left:1px solid var(--line);margin:6px 0 6px 2px}
   .nav .panel::before{display:none}
@@ -157,7 +162,7 @@ h1,h2{font-family:var(--exp);font-weight:900;text-transform:uppercase;letter-spa
 h1{font-size:clamp(34px,5vw,58px)}
 h2{font-size:clamp(26px,3.6vw,42px)}
 .lead{font-size:clamp(16px,1.8vw,20px);color:var(--ink2);max-width:64ch;margin-top:14px;text-wrap:pretty}
-/* small mono footnote — a real class, not an inline override of .lead down to 13px per page */
+/* small mono footnote: a real class, not an inline override of .lead down to 13px per page */
 .footnote{font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--celeste-tx);max-width:74ch}
 section{padding:72px 0;border-top:1px solid var(--line)}
 
@@ -192,9 +197,9 @@ section{padding:72px 0;border-top:1px solid var(--line)}
 .chip.hit{color:var(--green);border:1px solid var(--line)}
 
 /* ---- stat tiles ---- */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
-  background:var(--line);border:1px solid var(--line)}
-.stats .t{background:var(--grid);padding:18px 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.stats .t{background:var(--grid);padding:18px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .stats .v{font-family:var(--cond);font-weight:900;font-size:30px;line-height:1;color:var(--ink);
   font-variant-numeric:tabular-nums}
 .stats .v.y{color:var(--pole)}

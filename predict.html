@@ -21,7 +21,7 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="assets/brand.css?v=3">
+<link rel="stylesheet" href="assets/brand.css?v=5">
 <style>
 .head{padding-top:44px;padding-bottom:8px}
 .select{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 8px}
@@ -52,8 +52,8 @@ svg .env{fill:none;stroke:var(--celeste);stroke-width:1;opacity:.5}
 svg .sim{fill:none;stroke:var(--pole);stroke-width:2}
 svg .cap{stroke:var(--race);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
 svg text{font-family:var(--mono);font-size:10px;fill:var(--celeste)}
-.decomp{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
-.decomp .t{background:var(--grid);padding:14px 16px}
+.decomp{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:16px}
+.decomp .t{background:var(--grid);padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .decomp .v{font-family:var(--cond);font-weight:800;font-size:22px}
 .decomp .l{font-family:var(--mono);font-size:10px;color:var(--celeste);text-transform:uppercase;margin-top:4px}
 .note{font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:16px;line-height:1.7}
@@ -98,7 +98,7 @@ svg text{font-family:var(--mono);font-size:10px;fill:var(--celeste)}
       <a href="debrief.html">Debrief</a>
       <a href="index.html#build">Build</a>
     </nav>
-    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <span class="status"><span class="dot"></span><span id="navgp">R23 · YAS MARINA</span></span>
     <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
   </div></div>
   <div class="navhair"></div>
@@ -121,10 +121,10 @@ svg text{font-family:var(--mono);font-size:10px;fill:var(--celeste)}
     <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
   <div class="links"><a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="dossier.html">Full lap</a> · <a href="method.html">Method</a> · <a href="debrief.html">Debrief</a> · <a href="sitemap.html">Site map</a><br>
     Open source · <a data-gh href="#">GitHub</a></div>
-  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public timing data: FastF1 through Budapest, then the official classification and OpenF1.</div>
 </div></div></footer>
 
-<script src="data/races.js?v=6"></script>
+<script src="data/races.js?v=8"></script>
 <script src="data/predictions.js?v=2"></script>
 <script>
 // Circuits the frozen model can call. The lifecycle STATE is NOT hardcoded here, it is read
@@ -226,13 +226,17 @@ function render(c){
     var vlabel=(((window.CP&&CP.verdicts)||{})[v]||{}).short||'Miss';
     var vcol=(v==='hit'?'var(--green)':v==='void'?'var(--celeste)':v==='strong'?'var(--scud)':'var(--warn)');
     var d=window.PRED&&window.PRED[c.k];
+    var outcome=v==='void'?'void, wet session'+(call.wouldBe?' · would-be '+call.wouldBe+', not scored':''):'error '+(call.err||'');
+    var b=call.base, BV=b&&(((window.CP&&CP.verdicts)||{})[b.verdict]||{label:b.verdict});
+    var baseLine=b?`<div class="note" style="margin-top:10px">The baseline called ${b.call}: `+(b.verdict==='void'?'void as well'+(b.err?`, would-be ${b.err}`:''):`${b.err}, ${BV.label.toLowerCase()}`)+`.</div>`:'';
     view.innerHTML=`
     <div class="scored" style="border-color:${vcol}">
-      <div class="k" style="color:${vcol}">SCORED · ${vlabel}</div>
+      <div class="k" style="color:${vcol}">${v==='void'?'VOID · NOT SCORED':'SCORED · '+vlabel}</div>
       <div class="num" style="font-family:var(--cond);font-weight:900;color:var(--pole);font-size:56px;line-height:.9;margin:6px 0">${call.pole||'—'}</div>
       <div class="bands" style="font-family:var(--mono);font-size:13px;color:var(--ink2);line-height:1.9">
-        predicted → real <b style="color:var(--ink)">${call.real||'—'}</b>${call.driver?' ('+call.driver+')':''} · error ${call.err||''}</div>
-      <div class="note" style="margin-top:14px">The full decomposition, the delta term by term, is in the debrief.
+        predicted → real <b style="color:var(--ink)">${call.real||'—'}</b>${call.driver?' ('+call.driver+')':''} · ${outcome}</div>
+      ${baseLine}
+      <div class="note" style="margin-top:14px">The full result, and where each time came from, is on the debrief page.
       <a href="debrief.html?gp=${c.k}" style="color:var(--pole)">See the debrief →</a></div>
     </div>`+(d?`
     <div class="panel" style="margin-top:14px">
@@ -290,5 +294,5 @@ select(q && CIRCUITS.some(function(c){return c.k===q}) ? q : defaultKey());
       else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});
   })();
 </script>
-<script src="assets/app.js?v=4" defer></script>
+<script src="assets/app.js?v=6" defer></script>
 </body></html>

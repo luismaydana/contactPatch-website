@@ -1,4 +1,4 @@
-/* contactPatch — shared motion + a11y engine. Compositor-friendly, reduced-motion aware. */
+/* contactPatch: shared motion + a11y engine. Compositor-friendly, reduced-motion aware. */
 (function(){
   "use strict";
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,7 +39,7 @@
       var cls, txt;
       if (c.state==='scored'){ var V=(CP.verdicts||{})[c.verdict]||{cls:'miss',short:'Miss'};
         cls=V.cls; txt=V.short+' '+(c.err||''); }
-      else if (c.state==='locked'){ cls='pending'; txt='Locked'; }
+      else if (c.state==='locked'){ cls='pending'; txt='Sealed'; }
       else if (c.state==='abstention'){ cls='abst'; txt='Protocol'; }
       else { cls='abst'; txt='Not run yet'; }
       var href = c.link || '#track-record';
@@ -58,6 +58,14 @@
     rows += '<a class="pi allrec" href="'+base+'#track-record"><b>The full record →</b></a>';
     host.innerHTML = '<div class="ph">Every call · hit or miss</div>' + rows;
   })();
+
+  /* ---- the floating "watch" link steps aside once the reader is into the content ---- */
+  var wv = document.querySelector('.watchvid');
+  if (wv){
+    var wvSet = function(){ wv.classList.toggle('away', window.scrollY > 160); };
+    window.addEventListener('scroll', wvSet, { passive: true });
+    wvSet();
+  }
 
   /* ---- nav panels: Escape closes the open dropdown (blur releases :focus-within) ---- */
   document.addEventListener('keydown', function(e){
@@ -106,7 +114,7 @@
     o.observe(el);
   }
 
-  /* lap-time counter: mm:ss.mmm — reads like a stopwatch settling on the pole */
+  /* lap-time counter: mm:ss.mmm, reads like a stopwatch settling on the pole */
   [].forEach.call(document.querySelectorAll('[data-laptime]'), function(el){
     var secs = parseFloat(el.getAttribute('data-laptime'));
     if (isNaN(secs)) return;

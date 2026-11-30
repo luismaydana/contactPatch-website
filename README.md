@@ -10,7 +10,7 @@ every call **before** the session runs. Hits and misses both get published. No e
 Every GitHub button on the site reads its URL from one place, `CP.repo` in `data/races.js`. It is
 set to the repository above, which wires all seven pages at once. That repository has been live and
 public since 2026-07-30, so the buttons resolve. If it ever moves or goes private, update `CP.repo`
-in the same session — shipping a verification link that 404s is worse than shipping no link,
+in the same session: shipping a verification link that 404s is worse than shipping no link,
 because the whole page is an argument that the reader should check rather than trust.
 
 ---
@@ -36,7 +36,7 @@ because the whole page is an argument that the reader should check rather than t
 | `predict.html` | Interactive predictor |
 | `dossier.html` | The full computed lap: speed, grip, braking, ERS, aero |
 | `method.html` | The algorithms, in full |
-| `debrief.html` | Per-race error decomposition of every scored call |
+| `debrief.html` | One page per scored call: result, baseline, source and the written analysis (in the page for Spa and Budapest, a PDF from Zandvoort on), plus a season page |
 | `validation.html` | Accuracy: out-of-sample generalization plus the in-sample offset calibration |
 | `sitemap.html` | Page graph |
 
@@ -51,6 +51,8 @@ hardcoded in the pages:
 - `data/dossier.js` holds the full-lap channels, written by the exporter.
 - `data/debriefs.js` holds the editorial error decomposition for each scored call.
 - `data/validation.js` holds the validation experiments.
+- `analysis/` is where the written analyses go, as PDFs. Set `analysis` on a call (and `CP.seasonAnalysis`
+  for the season) and the debrief page shows the PDF in its viewer; until then it shows a placeholder.
 
 Bump the `?v=` query on the `data/*.js` `<script>` tags when you update a file, otherwise returning
 visitors keep the cached copy.
@@ -70,4 +72,5 @@ MIT. See [`LICENSE`](LICENSE).
 ## Disclaimer
 
 Independent open-source project. **Not affiliated with, endorsed by, or associated with**
-Formula 1, the FIA, or any team. Scored against public FastF1 timing data.
+Formula 1, the FIA, or any team. Scored against public timing data: FastF1 through Budapest, then the
+official classification and OpenF1 once the archive FastF1 reads started answering HTTP 401.

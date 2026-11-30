@@ -21,12 +21,12 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="assets/brand.css?v=3">
+<link rel="stylesheet" href="assets/brand.css?v=5">
 <style>
 .head{padding-top:52px;padding-bottom:8px}
-.dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
-  background:var(--line);border:1px solid var(--line);margin-top:24px}
-.dtiles .t{background:var(--grid);padding:16px}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:24px}
+.dtiles .t{background:var(--grid);padding:16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .dtiles .v{font-family:var(--cond);font-weight:900;font-size:26px;line-height:1;color:var(--pole);
   font-variant-numeric:tabular-nums}
 .dtiles .v.ink{color:var(--ink)}
@@ -43,12 +43,13 @@
 .dnote a{color:var(--pole);text-decoration:underline;text-underline-offset:2px}
 .viz{width:100%;height:auto;display:block;background:var(--void);min-width:500px}
 /* mobile: let wide telemetry charts scroll instead of shrinking labels to ~4px */
-.card>div[id^="viz"]{overflow-x:auto;overflow-y:hidden}
+.card div[id^="viz"]{overflow-x:auto;overflow-y:hidden}
 .card .cap{font-family:var(--mono);font-size:11px;color:var(--celeste);letter-spacing:.14em;
   text-transform:uppercase;margin-bottom:12px}
 .card .note{font-size:14px;color:var(--ink2);margin-top:14px;max-width:62ch}
 .card .note b{color:var(--ink)}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.dgrid>*{min-width:0}
 .dgrid.wide{grid-template-columns:1.35fr .65fr}
 @media(max-width:860px){.dgrid,.dgrid.wide{grid-template-columns:1fr}}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-family:var(--mono);font-size:11px;
@@ -97,7 +98,7 @@
       <a href="debrief.html">Debrief</a>
       <a href="index.html#build">Build</a>
     </nav>
-    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <span class="status"><span class="dot"></span><span id="navgp">R23 · YAS MARINA</span></span>
     <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
   </div></div>
   <div class="navhair"></div>
@@ -211,11 +212,11 @@
     <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
   <div class="links"><a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="method.html">Method</a> · <a href="debrief.html">Debrief</a> · <a href="sitemap.html">Site map</a><br>
     Open source · <a data-gh href="#">GitHub</a></div>
-  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public timing data: FastF1 through Budapest, then the official classification and OpenF1.</div>
 </div></div></footer>
 
 <script src="data/dossier.js?v=2"></script>
-<script src="data/races.js?v=6"></script>
+<script src="data/races.js?v=8"></script>
 <script>
 (function(){
   var POLE='#FFEA00', RACE='#FF0026', GREEN='#33D17A', CEL='#6674A3', GRID='#2a313a';
@@ -413,5 +414,5 @@
       else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});}
 })();
 </script>
-<script src="assets/app.js?v=4" defer></script>
+<script src="assets/app.js?v=6" defer></script>
 </body></html>

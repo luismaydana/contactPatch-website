@@ -21,12 +21,12 @@
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="assets/brand.css?v=3">
+<link rel="stylesheet" href="assets/brand.css?v=5">
 <style>
 .head{padding-top:52px;padding-bottom:8px}
-.dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;
-  background:var(--line);border:1px solid var(--line);margin-top:24px}
-.dtiles .t{background:var(--grid);padding:16px}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  border-top:1px solid var(--line);border-left:1px solid var(--line);margin-top:24px}
+.dtiles .t{background:var(--grid);padding:16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .dtiles .v{font-family:var(--cond);font-weight:900;font-size:26px;line-height:1;color:var(--pole);
   font-variant-numeric:tabular-nums}
 .dtiles .v.ink{color:var(--ink)}.dtiles .v.race{color:var(--race)}
@@ -40,6 +40,7 @@
 .card .note{font-size:14px;color:var(--ink2);margin-top:12px;max-width:64ch}
 .card .note b{color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+.two>*{min-width:0}
 @media(max-width:860px){.two{grid-template-columns:1fr}}
 .regime{font-family:var(--mono);font-size:11px;color:var(--celeste);letter-spacing:.06em;margin-top:4px}
 /* Shanghai headline */
@@ -66,7 +67,7 @@ a.row:hover{background:var(--pit)}
 .rec .gp{font-family:var(--cond);font-weight:800;font-size:20px;text-transform:uppercase}
 .rec .mid{font-family:var(--mono);font-size:12px;color:var(--ink2)}
 .rec .chip{font-family:var(--mono);font-weight:700;font-size:12px;padding:4px 10px;border:1px solid currentColor}
-.rec .chip.miss{color:var(--race)}.rec .chip.hit{color:var(--green)}.rec .chip.void{color:var(--celeste)}
+.rec .chip.miss{color:var(--void)}.rec .chip.hit{color:var(--green)}.rec .chip.void{color:var(--celeste)}
 .axhint{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--celeste);margin-top:6px}
 </style></head>
 <body>
@@ -108,7 +109,7 @@ a.row:hover{background:var(--pit)}
       <a href="debrief.html">Debrief</a>
       <a href="index.html#build">Build</a>
     </nav>
-    <span class="status"><span class="dot"></span><span id="navgp">R12 · ZANDVOORT</span></span>
+    <span class="status"><span class="dot"></span><span id="navgp">R23 · YAS MARINA</span></span>
     <button class="navtoggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
   </div></div>
   <div class="navhair"></div>
@@ -173,7 +174,7 @@ a.row:hover{background:var(--pit)}
       <p class="note">μ corrects the lap; σ sets the 1σ/2σ bands. But the four circuits <b style="color:var(--ink)">are</b> the
       calibration set, so σ is an in-sample scatter. It understates the true predictive spread, and μ leans on one circuit: drop
       Shanghai and it flips to <b style="color:var(--ink)">+0.14%</b>. With <b id="offN"></b> the real band is wider than 1σ implies.
-      The two scored calls showed this in different ways. Spa at 2.04σ was still consistent with an understated σ. Budapest at
+      The two calls scored under it showed this in different ways. Spa at 2.04σ was still consistent with an understated σ. Budapest at
       4.19σ was not, which makes it a bias rather than scatter, and it is what triggered the documented re-freeze at the summer break.
       <a href="method.html#power" style="color:var(--pole)">The offset math →</a></p>
     </div>
@@ -210,7 +211,8 @@ a.row:hover{background:var(--pit)}
   <div class="eyebrow">The live record</div>
   <h2>Every call scored against reality.</h2>
   <p class="lead">Backtests are one thing. The real test is the pre-registered calls, scored against public
-  FastF1 timing. This table grows with the season, and the misses stay on it.</p>
+  timing: FastF1 for Spa and Budapest, then the official classification and OpenF1 once the archive FastF1
+  reads stopped answering. This table grows with the season, and the misses stay on it.</p>
   <div class="rec" id="recList" style="margin-top:22px"></div>
   <p class="lead mono" style="font-size:13px;color:var(--celeste);margin-top:16px" id="recMeta"></p>
 </div></section>
@@ -220,11 +222,11 @@ a.row:hover{background:var(--pit)}
     <div class="tagline">Hits and misses both get published. No exceptions.</div></div>
   <div class="links"><a href="index.html#track-record">Track record</a> · <a href="validation.html">Validation</a> · <a href="predict.html">Predict</a> · <a href="dossier.html">Full lap</a> · <a href="method.html">Method</a> · <a href="debrief.html">Debrief</a> · <a href="sitemap.html">Site map</a><br>
     Open source · <a data-gh href="#">GitHub</a></div>
-  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public FastF1 timing data.</div>
+  <div class="mono" style="font-size:11px;color:var(--celeste);margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">Independent open-source project · not affiliated with, endorsed by, or associated with Formula&nbsp;1, the FIA, or any team. Scored against public timing data: FastF1 through Budapest, then the official classification and OpenF1.</div>
 </div></div></footer>
 
 <script src="data/validation.js?v=2"></script>
-<script src="data/races.js?v=6"></script>
+<script src="data/races.js?v=8"></script>
 <script>
 (function(){
   var V=window.VALIDATION; if(!V){document.getElementById('shanghai').innerHTML='<div class="wrap"><p class="lead">No validation data.</p></div>';return;}
@@ -262,8 +264,8 @@ a.row:hover{background:var(--pit)}
   set('dTiles',
     tile('±'+V.generalization.band+'%', goodN+' of '+totalN+' within band', '')+
     tile(mae.toFixed(1)+'%','all-circuit MAE · '+outN+' outliers','race')+
-    tile((V.offsetBacktest.mu>0?'+':'−')+Math.abs(V.offsetBacktest.mu)+'%','frozen offset <span '+TN+'>μ</span>','ink')+
-    tile(V.offsetBacktest.sigma+'%','1<span '+TN+'>σ</span> · in-sample · n='+V.offsetBacktest.n,'ink'));
+    tile((V.offsetBacktest.mu>0?'+':'−')+Math.abs(V.offsetBacktest.mu)+'%','v1 offset <span '+TN+'>μ</span> · superseded','ink')+
+    tile(V.offsetBacktest.sigma+'%','v1 1<span '+TN+'>σ</span> · in-sample · n='+V.offsetBacktest.n+' · superseded','ink'));
   function tile(v,l,c){return '<div class="t"><div class="v'+(c?' '+c:'')+'">'+v+'</div><div class="l">'+l+'</div></div>';}
 
   // ---- Shanghai headline ----
@@ -302,8 +304,8 @@ a.row:hover{background:var(--pit)}
           '<span class="chip '+cls+'">'+vt+' '+(c.err||'')+'</span></a>';
       }).join('');
       var n=function(v){return scored.filter(function(c){return c.verdict===v;}).length;};
-      var parts=[n('hit')+' hit', n('miss')+' miss in band', n('strong')+' strong'];
-      set('recMeta',scored.length+' scored · '+parts.join(' · ')+' · every call hashed before its session. The full history lives in the '+
+      var parts=[n('hit')+' hit', n('miss')+' miss in band', n('strong')+' strong', n('void')+' void'];
+      set('recMeta',scored.length+' calls opened · '+parts.join(' · ')+' · every call hashed before its session. The full history lives in the '+
         '<a href="index.html#track-record" style="color:var(--pole)">track record</a>.');
     } else { rec.innerHTML='<div class="mid" style="padding:20px">Nothing scored yet. The first result follows the next session.</div>'; }
   }
@@ -317,5 +319,5 @@ a.row:hover{background:var(--pit)}
       else{a.setAttribute('aria-disabled','true');a.title='Public repo goes live at launch';}});}
 })();
 </script>
-<script src="assets/app.js?v=4" defer></script>
+<script src="assets/app.js?v=6" defer></script>
 </body></html>
