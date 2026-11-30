@@ -478,33 +478,51 @@
 <script>
   // YouTube hero (creator credited). Autoplay must be muted (browser policy); the owned Hungaroring
   // SVG sits BEHIND as the fallback, so a slow or blocked embed shows the drawn track, never black.
-  // Sound turns on at the first gesture (allowed then) or via the button. Loops via playlist=self.
-  var YT_ID='mdnF9R-Bzpg', ytPlayer=null, soundOn=false;
+  // Sound can only come on from a real activation: a click, a tap or a key. Browsers pause a video
+  // that is unmuted from a scroll, which used to leave the film frozen under a "sound on" label.
+  // The film has no controls, so any pause is the browser refusing sound: it re-mutes and plays on.
+  var YT_ID='mdnF9R-Bzpg', ytPlayer=null, soundOn=false, chosen=false, resumes=0;
   var snd=document.getElementById('snd'), sndl=document.getElementById('sndl'), ytwrap=document.querySelector('.ytwrap');
+  function ready(){return !!(ytPlayer&&typeof ytPlayer.unMute==='function');}
+  function label(on,txt){soundOn=on;if(snd){snd.classList.toggle('on',on);snd.setAttribute('aria-pressed',on?'true':'false');}
+    if(sndl)sndl.textContent=txt||(on?'Sound on':'Sound off');}
+  function refused(){if(!ready())return;ytPlayer.mute();ytPlayer.playVideo();label(false,'Allow audio ↑');
+    if(snd)snd.title='Your browser blocked the audio. Allow sound for this site from the icon in the address bar, then tap again.';}
   function onYouTubeIframeAPIReady(){
     ytPlayer=new YT.Player('ytplayer',{videoId:YT_ID,host:'https://www.youtube-nocookie.com',
       playerVars:{autoplay:1,mute:1,loop:1,playlist:YT_ID,controls:0,modestbranding:1,rel:0,
         playsinline:1,disablekb:1,iv_load_policy:3,fs:0,start:0},
       events:{onReady:function(e){e.target.mute();e.target.playVideo();if(ytwrap)ytwrap.classList.add('lit');},
-        onStateChange:function(e){if(e.data===YT.PlayerState.ENDED){ytPlayer.playVideo();}}}});
+        onStateChange:function(e){
+          if(e.data===YT.PlayerState.PLAYING){resumes=0;}
+          else if(e.data===YT.PlayerState.ENDED){ytPlayer.playVideo();}
+          else if(e.data===YT.PlayerState.PAUSED&&resumes++<3){if(!ytPlayer.isMuted())refused();else ytPlayer.playVideo();}}}});
   }
-  function setSound(on){if(!ytPlayer||typeof ytPlayer.unMute!=='function')return;
-    if(snd)snd.classList.remove('hint');
-    if(on){ytPlayer.unMute();ytPlayer.setVolume(60);ytPlayer.playVideo();
-      setTimeout(function(){ if(ytPlayer.isMuted&&ytPlayer.isMuted()){
-        soundOn=false;if(snd){snd.classList.remove('on');snd.setAttribute('aria-pressed','false');
-          snd.title='Your browser blocked autoplay audio. Allow it via the icon in the address bar, then tap again.';}
-        if(sndl)sndl.textContent='Allow audio ↑'; } }, 500);
-    }else{ytPlayer.mute();if(snd)snd.title='';}
-    soundOn=on;if(snd){snd.classList.toggle('on',on);snd.setAttribute('aria-pressed',on);}
-    if(sndl)sndl.textContent=on?'Sound on':'Sound off';}
-  if(snd)snd.addEventListener('click',function(){setSound(!soundOn);});
-  // sound comes on at the first real engagement: a click, a key, a tap, OR a scroll (the video's
-  // intro audio is soft, so it eases in rather than blasting). The visible SOUND button names the source.
-  var gestures=['pointerdown','keydown','touchstart','scroll','wheel'];
-  function firstGesture(){if(!soundOn)setSound(true);
-    gestures.forEach(function(ev){document.removeEventListener(ev,firstGesture);});}
-  gestures.forEach(function(ev){document.addEventListener(ev,firstGesture,{passive:true});});
+  function setSound(on){if(!ready())return false;
+    if(snd){snd.classList.remove('hint');snd.title='';}
+    if(on){ytPlayer.unMute();ytPlayer.setVolume(60);ytPlayer.playVideo();label(true);
+      setTimeout(function(){if(soundOn&&(ytPlayer.isMuted()||ytPlayer.getPlayerState()===YT.PlayerState.PAUSED))refused();},700);
+    }else{ytPlayer.mute();ytPlayer.playVideo();label(false);}
+    return true;}
+  // sound comes on at the first click, tap or key anywhere on the page, the CTAs included. The SOUND
+  // button decides for itself, so its own click never switches the sound on and straight back off.
+  var gestures=['pointerdown','pointerup','keydown','touchend'];
+  function activating(ev){
+    if(navigator.userActivation)return navigator.userActivation.isActive;
+    if(ev.type==='pointerdown')return ev.pointerType==='mouse';
+    if(ev.type==='pointerup')return ev.pointerType!=='mouse';
+    if(ev.type==='keydown')return ev.key!=='Escape';
+    return true;}
+  function stopListening(){gestures.forEach(function(ev){document.removeEventListener(ev,firstGesture,true);});}
+  function firstGesture(ev){
+    if(chosen||soundOn){stopListening();return;}
+    if(snd&&snd.contains(ev.target))return;
+    if(!activating(ev))return;
+    if(setSound(true))stopListening();}
+  gestures.forEach(function(ev){document.addEventListener(ev,firstGesture,true);});
+  if(snd)snd.addEventListener('click',function(){chosen=true;stopListening();setSound(!soundOn);});
+  var wvHome=document.querySelector('.watchvid');
+  if(wvHome)wvHome.addEventListener('click',function(){chosen=true;stopListening();if(!soundOn)setSound(true);});
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script src="data/races.js?v=8"></script>
