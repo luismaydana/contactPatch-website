@@ -205,7 +205,7 @@
       <div class="lap"><small id="heroLabel">Italian GP 2026 · called before quali</small><span id="heroLap">1:21.552</span></div>
       <div class="rmeta" id="heroMeta">real pole 1:21.786 (Gasly) · −0.29% = 0.20σ<br>Singapore hit too · −1.12% = 0.79σ<br>physics beat the baseline: Monza, Mexico City</div>
     </div>
-    <p class="heroall" id="heroAll">Also on the record: 3 misses inside the band, 3 strong misses and 2 voids. The most recent, Lusail, was a strong miss at +8.06%. <a href="#track-record">Every call, newest first ↓</a></p>
+    <p class="heroall" id="heroAll">Also on the record: 3 misses inside the band, 4 strong misses and 2 voids. The most recent, Abu Dhabi, was a strong miss at +4.43%. <a href="#track-record">Every call, newest first ↓</a></p>
     <div class="cta">
       <a class="btn primary" id="heroCta" href="debrief.html?gp=Monza">Read the debrief →</a>
       <a class="btn ghost" href="method.html">How it works</a>
@@ -225,14 +225,14 @@
   <span class="chip miss" style="margin:0 2px">Miss · in band</span> outside σ but inside the call's own 95%
   band, <span class="chip strong" style="margin:0 2px">Strong miss</span> beyond it, which is the result that
   forces a re-freeze. A wet session makes it <span class="chip abst" style="margin:0 2px">Void</span>, by a rule
-  written before any of them ran. Ten calls have been opened so far: two hits, three misses inside the band,
-  three strong misses and two voids.</p>
+  written before any of them ran. Eleven calls have been opened so far: two hits, three misses inside the band,
+  four strong misses and two voids.</p>
   <div class="stats" id="seasonStats" style="margin-top:22px"></div>
   <div class="tr" id="tr" style="margin-top:26px">
-    <a class="row" href="predict.html?gp=AbuDhabi">
+    <a class="row" href="debrief.html?gp=AbuDhabi">
       <span class="idx">R23</span>
-      <span class="name">Abu Dhabi<span>Quali Sat 5 Dec · Season closer, callable from the 2025 session.</span></span>
-      <span class="chip pending">Sealed 9af74c91…</span>
+      <span class="name">Abu Dhabi<span>Quali Sat 5 Dec · Called 1:27.673, real 1:23.956 (Hadjar). At +4.43% it lands outside the call's own 95% band: a strong miss. The baseline missed as well, by less (+1.08%).</span></span>
+      <span class="chip strong">Strong +4.43% = 3.13σ</span>
     </a>
     <a class="row" href="debrief.html?gp=Lusail">
       <span class="idx">R22</span>
@@ -320,7 +320,7 @@
     <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
     What it costs is said out loud: nine calls made in July cannot learn anything from the season. That is given up on purpose. And the expected result went on the record in advance: <b style="color:var(--ink)">three to eight hits out of nine</b>, centred on 5.5, with a 37% chance of at least one strong miss. Nine out of nine would mean the bands were too wide to be wrong, which is a failure of calibration rather than a triumph.</p>
     <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
-    Eight of the nine sessions have now run, and each seal was checked against the manifest before it was scored. Rain voided two of them, Zandvoort and São Paulo, under the rule fixed in advance. The other six went <b style="color:var(--ink)">two hits</b> (Monza and Singapore), <b style="color:var(--ink)">three misses inside the band</b> (Baku, Austin, Mexico City) and <b style="color:var(--ink)">one strong miss</b> (Lusail). The same calibration expected about 3.7 hits from six, so the season is running below its own forecast. Abu Dhabi stays sealed until its qualifying on 5 December.</p>
+    All nine sessions have now run, and each seal was checked against the manifest before it was scored. Rain voided two of them, Zandvoort and São Paulo, under the rule fixed in advance. The other seven went <b style="color:var(--ink)">two hits</b> (Monza and Singapore), <b style="color:var(--ink)">three misses inside the band</b> (Baku, Austin, Mexico City) and <b style="color:var(--ink)">two strong misses</b> (Lusail and Abu Dhabi). The same calibration expected about 4.3 hits from seven, so the season finished below its own forecast.</p>
     <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
     Las Vegas is not among them, and the reason is worth reading. Its 2025 reference session ran wet, pole set on intermediates, so a dry-line prediction built on it is not a prediction. From v3 the model refuses that input rather than producing a number from it. But the defect list also records the uncomfortable half: this circuit had already been named in writing as the likeliest miss, and the rule that removed it was written afterwards, from facts that were public the whole time. So the season is nine calls, the baseline keeps its tenth, and the head-to-head is declared as nine rounds rather than ten. That tenth call has been scored as well: built on the same wet 2025 pole, the baseline missed Las Vegas by <b style="color:var(--ink)">+18.67%</b>.</p>
   </div>
@@ -332,7 +332,7 @@
     <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
     Seven circuits cannot separate those two numbers, so this does not say the trivial rule is better. It says the physics has not earned its complexity yet, and that is the honest state of the evidence. The baseline has its own ten sealed calls and the model has nine, so they overlap on nine rounds and the head-to-head is declared over those nine. Las Vegas, where the model abstains and the baseline does not, is reported on its own rather than folded into the comparison. The paired test was declared before any of it ran, and the null-model document said outright that nine rounds would not have the power to settle it.</p>
     <p class="dim" style="margin-top:12px;font-size:14px;line-height:1.75">
-    With two rounds voided, six pairs have been scored, and <b style="color:var(--ink)">the baseline leads four to two</b>. The physics was closer at Monza and Mexico City. The baseline was closer at Baku, Singapore, Austin and Lusail, where it hit at +0.31% on the day the physics had its strong miss. Across those six the baseline scored three hits and three misses inside its band. Abu Dhabi is the last pair.</p>
+    With two rounds voided, seven pairs have been scored, and <b style="color:var(--ink)">the baseline finished ahead, five to two</b>. The physics was closer at Monza and Mexico City. The baseline was closer at Baku, Singapore, Austin and Lusail, where it hit at +0.31% on the day the physics had its strong miss, and at Abu Dhabi, where the physics missed strongly again. Across those seven the baseline scored three hits and four misses inside its band.</p>
   </div>
 </div></section>
 
@@ -449,14 +449,14 @@
 
 <section id="latest-result"><div class="wrap">
   <div class="eyebrow">Latest result</div>
-  <h2 id="latestH">Qatar GP: <span class="race">a strong miss.</span></h2>
+  <h2 id="latestH">Abu Dhabi GP: <span class="race">a strong miss.</span></h2>
   <div class="latest" id="latestBox">
-    <div class="lap"><small id="latestLabel">Qatar GP 2026 · Quali Sat 28 Nov · scored</small><span id="latestLap">1:21.695</span></div>
-    <div class="rmeta" id="latestMeta">predicted 1:28.282 · real 1:21.695 (Russell) · +8.06% = 5.70σ<br>sha256 <span class="pole">f2819e82</span>… · the model owns it</div>
+    <div class="lap"><small id="latestLabel">Abu Dhabi GP 2026 · Quali Sat 5 Dec · scored</small><span id="latestLap">1:23.956</span></div>
+    <div class="rmeta" id="latestMeta">predicted 1:27.673 · real 1:23.956 (Hadjar) · +4.43% = 3.13σ<br>sha256 <span class="pole">9af74c91</span>… · the model owns it</div>
   </div>
-  <p class="lead" id="latestNote" style="margin-top:18px">Called 1:28.282, real 1:21.695 (Russell). At +8.06% it lands far outside the call's own 95% band: a strong miss, and under the declared rule the trigger for the next re-freeze. The baseline hit at +0.31%. Abu Dhabi was sealed in July and is scored as committed.</p>
+  <p class="lead" id="latestNote" style="margin-top:18px">Called 1:27.673, real 1:23.956 (Hadjar). At +4.43% it lands outside the call's own 95% band: a strong miss. The baseline missed as well, by less (+1.08%).</p>
   <div class="cta" style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap">
-    <a class="btn primary" id="latestCta" href="debrief.html?gp=Lusail">Read the debrief →</a>
+    <a class="btn primary" id="latestCta" href="debrief.html?gp=AbuDhabi">Read the debrief →</a>
     <a class="btn ghost" href="#track-record">The full record</a>
   </div>
 </div></section>
@@ -525,10 +525,10 @@
   if(wvHome)wvHome.addEventListener('click',function(){chosen=true;stopListening();if(!soundOn)setSound(true);});
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
-<script src="data/races.js?v=8"></script>
+<script src="data/races.js?v=9"></script>
 <script>
   // Render the bits that come from window.CP (single source of truth). Future-proof:
-  // adding/scoring a race = edit data/races.js?v=8; the page re-derives nav + hero + record.
+  // adding/scoring a race = edit data/races.js?v=9; the page re-derives nav + hero + record.
   (function(){
     if(!window.CP) return;
     var calls=CP.calls.slice();

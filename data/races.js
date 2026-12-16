@@ -126,7 +126,9 @@ window.CP = {
 
     /* ---- the season ahead. Quali date from the official calendar. ---- */
     { season:2026, round:23, name:"Abu Dhabi GP", label:"Abu Dhabi", venue:"Yas Marina",
-      state:"locked", sha:"9af74c91", key:"AbuDhabi", tool:"predict_v2.py", sessionDateLocal:"2026-12-05", link:"predict.html?gp=AbuDhabi",
-      note:"Season closer, callable from the 2025 session." }
+      state:"scored", verdict:"strong", sha:"9af74c91", key:"AbuDhabi", tool:"predict_v2.py", sessionDateLocal:"2026-12-05", link:"debrief.html?gp=AbuDhabi",
+      pole:"1:27.673", real:"1:23.956", driver:"Hadjar", err:"+4.43% = 3.13σ", src:"official",
+      base:{ call:"1:24.862", err:"+1.08%", verdict:"miss" },
+      note:"Called 1:27.673, real 1:23.956 (Hadjar). At +4.43% it lands outside the call's own 95% band: a strong miss. The baseline missed as well, by less (+1.08%)." }
   ]
 };
